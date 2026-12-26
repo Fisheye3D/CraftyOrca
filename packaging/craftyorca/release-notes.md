@@ -3,11 +3,23 @@
 CraftyOrca is an unofficial build of OrcaSlicer for Craftbot Flow, Flow XL, Flow IDEX and Flow IDEX XL.
 
 ## Install
-1. Download the `CraftyOrca_Windows_Installer` file below. It needs 64-bit Windows.
-2. Run it. The installer isn't code-signed, so Windows may warn you about an unknown publisher.
-3. Pick your Craftbot printer in the setup wizard.
+Pick the file for your computer below. If yours isn't listed, that build isn't ready yet.
 
-It installs next to a regular OrcaSlicer and keeps its own settings, so import any presets you want to bring over.
+| Computer | File |
+|---|---|
+| Windows, 64-bit | `CraftyOrca_Windows_Installer_..._x64.exe` |
+| Mac with an M-series chip | `CraftyOrca_Mac_..._AppleSilicon.dmg` |
+| Intel Mac | `CraftyOrca_Mac_..._Intel.dmg` |
+| Linux PC | `CraftyOrca_Linux_..._x86_64.AppImage` |
+| Linux on ARM64 | `CraftyOrca_Linux_..._aarch64.AppImage` |
+
+None of these are signed with a paid developer certificate, so your computer may warn you the first time.
+
+- **Windows:** run the installer. If SmartScreen appears, choose **More info**, then **Run anyway**.
+- **Mac:** open the .dmg and drag CraftyOrca to Applications. If macOS blocks it, go to **System Settings > Privacy & Security** and choose **Open Anyway**.
+- **Linux:** make the AppImage executable (`chmod +x`), then run it. It is built on Ubuntu 24.04, so older distributions may not run it.
+
+Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to a regular OrcaSlicer and keeps its own settings, so import any presets you want to bring over.
 
 ## What's in it
 - Craftbot Flow G-code flavor

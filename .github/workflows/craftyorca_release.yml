@@ -1,7 +1,8 @@
 name: CraftyOrca test release
 
-# Builds the Windows installer and publishes it as a pre-release. Run it by hand, or push a
-# tag that starts with craftyorca-v.
+# Builds CraftyOrca for Windows, macOS and Linux and publishes it as a pre-release. Run it by
+# hand, or push a tag that starts with craftyorca-v. A run for a tag that has a release already
+# adds its files to that release.
 on:
   push:
     tags:
@@ -12,13 +13,21 @@ on:
         description: 'Release tag'
         required: true
         default: 'craftyorca-v2.6.0-test.1'
+      windows:
+        description: 'Windows'
+        type: boolean
+        default: true
+      macos:
+        description: 'macOS (Apple silicon and Intel)'
+        type: boolean
+        default: true
+      linux:
+        description: 'Linux (x86_64 and ARM64)'
+        type: boolean
+        default: true
 
 permissions:
   contents: read
-
-concurrency:
-  group: craftyorca-release
-  cancel-in-progress: false
 
 env:
   TAG: ${{ inputs.tag || github.ref_name }}
@@ -26,6 +35,7 @@ env:
 jobs:
   deps:
     name: Build libraries
+    if: ${{ github.event_name == 'push' || inputs.windows }}
     runs-on: windows-latest
     outputs:
       key: ${{ steps.key.outputs.key }}
@@ -134,12 +144,150 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+  linux:
+    name: Build Linux ${{ matrix.arch }}
+    if: ${{ github.event_name == 'push' || inputs.linux }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, os: ubuntu-24.04 }
+          - { arch: aarch64, os: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.3.0"
+
+      - uses: ./.github/actions/apt-install-deps
+
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: craftyorca-linux-${{ matrix.arch }}-${{ hashFiles('deps/**/CMakeLists.txt', 'deps/**/*.cmake', 'deps/**/*.patch') }}
+
+      - name: Build libraries
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          ./build_linux.sh -drlL
+          find deps/build -mindepth 1 -maxdepth 1 ! -name OrcaSlicer_dep -exec rm -rf {} +
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Build
+        run: |
+          ./build_linux.sh -isrlL
+          ./scripts/check_appimage_libs.sh ./build/package ./build/package/bin/orca-slicer
+          test -f build/package/resources/profiles/Craftbot.json
+          mkdir out
+          version=$(sed -n 's/^set(SoftFever_VERSION "\(.*\)")$/\1/p' version.inc)
+          mv "build/OrcaSlicer_Linux_V$version.AppImage" "out/CraftyOrca_Linux_V${version}_${{ matrix.arch }}.AppImage"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: craftyorca-linux-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    name: Build macOS ${{ matrix.arch }}
+    if: ${{ github.event_name == 'push' || inputs.macos }}
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [arm64, x86_64]
+    runs-on: macos-15
+    env:
+      DEPLOYMENT_TARGET: '10.15'
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.3.0"
+
+      - name: Install tools
+        run: brew install automake texinfo libtool pkgconf yasm nasm
+
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: deps/build/${{ matrix.arch }}/OrcaSlicer_dep
+          key: craftyorca-macos-${{ matrix.arch }}-${{ hashFiles('deps/**/CMakeLists.txt', 'deps/**/*.cmake', 'deps/**/*.patch') }}
+
+      - name: Build libraries
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          ./build_release_macos.sh -dx -j 3 -a ${{ matrix.arch }} -t "$DEPLOYMENT_TARGET"
+          find deps/build/${{ matrix.arch }} -mindepth 1 -maxdepth 1 ! -name OrcaSlicer_dep -exec rm -rf {} +
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: deps/build/${{ matrix.arch }}/OrcaSlicer_dep
+          key: ${{ steps.cache.outputs.cache-primary-key }}
+
+      - name: Build
+        run: |
+          mkdir -p deps/build/${{ matrix.arch }}
+          ./build_release_macos.sh -s -n -x -j 3 -a ${{ matrix.arch }} -t "$DEPLOYMENT_TARGET"
+
+      # Its own name and identifier keep it from replacing an official OrcaSlicer. The signature
+      # is ad hoc, which Apple silicon needs to run it at all; it names no developer.
+      - name: Package
+        run: |
+          source scripts/retry.sh
+          source scripts/create_dmg.sh
+          mkdir -p dmg out
+          app=dmg/CraftyOrca.app
+          ditto build/${{ matrix.arch }}/OrcaSlicer/OrcaSlicer.app "$app"
+          test -f "$app/Contents/Resources/profiles/Craftbot.json"
+          plist="$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleIdentifier com.fisheye3d.CraftyOrca' "$plist"
+          /usr/libexec/PlistBuddy -c 'Set :CFBundleName CraftyOrca' "$plist"
+          /usr/libexec/PlistBuddy -c 'Add :CFBundleDisplayName string CraftyOrca' "$plist" ||
+            /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName CraftyOrca' "$plist"
+          sparkle="$app/Contents/Frameworks/Sparkle.framework"
+          if [ -d "$sparkle" ]; then codesign --force --deep --sign - "$sparkle"; fi
+          find "$app" -type f -not -path '*/Sparkle.framework/*' -print0 |
+            xargs -0 file --no-pad --mime-type -- | grep -v ' (for architecture ' |
+            sed -n 's|: application/x-mach-binary$||p' > machos.txt
+          test -s machos.txt
+          while IFS= read -r f; do codesign --force --sign - "$f"; done < machos.txt
+          codesign --force --sign - "$app"
+          codesign --verify --strict "$app"
+          ln -s /Applications dmg/Applications
+          version=$(sed -n 's/^set(SoftFever_VERSION "\(.*\)")$/\1/p' version.inc)
+          name=${{ matrix.arch == 'arm64' && 'AppleSilicon' || 'Intel' }}
+          create_dmg CraftyOrca dmg "out/CraftyOrca_Mac_V${version}_$name.dmg"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: craftyorca-macos-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+          retention-days: 14
+
+  # Publishes whatever was built, so one failed platform does not hold back the others.
   publish:
     name: Publish pre-release
-    needs: installer
+    needs: [installer, linux, macos]
+    if: ${{ !cancelled() && contains(needs.*.result, 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    # One at a time: runs for the same tag share a release.
+    concurrency:
+      group: craftyorca-release
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
         with:
@@ -147,13 +295,24 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
-          name: craftyorca-installer
+          pattern: craftyorca-*
+          merge-multiple: true
           path: out
 
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          (cd out && sha256sum *.exe > SHA256SUMS.txt)
-          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
-            --title "CraftyOrca test build (${TAG#craftyorca-v})" --notes-file packaging/craftyorca/release-notes.md
+          notes=packaging/craftyorca/release-notes.md
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file "$notes"
+          else
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+              --title "CraftyOrca test build (${TAG#craftyorca-v})" --notes-file "$notes"
+          fi
+          cd out
+          sha256sum -- * > ../new.txt
+          gh release download "$TAG" --pattern SHA256SUMS.txt --dir .. 2> /dev/null || touch ../SHA256SUMS.txt
+          awk 'NR == FNR { new[$2]; print; next } !($2 in new)' ../new.txt ../SHA256SUMS.txt | sort -k2 > SHA256SUMS.txt
+          gh release upload "$TAG" --clobber -- *

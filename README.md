@@ -1,265 +1,93 @@
-<img src="resources/images/OrcaSlicer_gradient.svg" alt="CraftyOrca logo" width="140">
+<div align="center">
+
+<img src="resources/images/OrcaSlicer_gradient.svg" alt="CraftyOrca logo: two print heads printing a whale tail" width="180">
 
 # CraftyOrca
 
-An unofficial build of [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) for Craftbot Flow printers: Flow, Flow XL, Flow IDEX and Flow IDEX XL. It adds the Craftbot G-code flavor, printer, filament and process profiles with parallel, mirror and backup modes, and sending prints over the network.
+**OrcaSlicer for Craftbot Flow printers, with parallel and mirror printing built in.**
 
-It keeps its settings apart from a regular OrcaSlicer, so both can be installed. It is not affiliated with OrcaSlicer or Craftbot. Report problems with this build here, not to the OrcaSlicer project.
-
-The profiles build on [Skoma93's OrcaSlicer fork for Craftbot](https://github.com/Skoma93/OrcaSlicer). Licensed under AGPL-3.0, like OrcaSlicer. The original README follows.
-
----
-
-<div align="center">
-
-<picture>
-  <img alt="OrcaSlicer logo" src="https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/main/resources/images/OrcaSlicer.png" width="15%" height="15%">
-</picture>
-
-<a href="https://trendshift.io/repositories/15552" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15552" alt="OrcaSlicer%2FOrcaSlicer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-
-[![GitHub Repo stars](https://img.shields.io/github/stars/OrcaSlicer/OrcaSlicer)](https://github.com/OrcaSlicer/OrcaSlicer/stargazers) [![Build all](https://img.shields.io/github/actions/workflow/status/OrcaSlicer/OrcaSlicer/main_build_status.yml?label=Build%20all)](https://github.com/OrcaSlicer/OrcaSlicer/actions/workflows/build_all.yml)
-
-OrcaSlicer: an open source Next-Gen Slicing Software for Precision 3D Prints.  
-Optimize your prints with ultra-fast slicing, intelligent support generation, and seamless printer compatibility—engineered for perfection.
-
-# Official links and community
-
-#### Official Website:
-
-<a href="https://www.orcaslicer.com/" style="font-size:2em;">OrcaSlicer.com</a>
-
-#### Github Repository:
-
-<a href="https://github.com/OrcaSlicer/OrcaSlicer"><img src="https://img.shields.io/badge/OrcaSlicer-181717?style=flat&logo=github&logoColor=white" width="200" alt="GitHub Logo"/> </a>
-
-#### Follow us:
-
-<a href="https://twitter.com/real_OrcaSlicer"><img src="https://img.shields.io/badge/real__OrcaSlicer-000000?style=flat&logo=x&logoColor=white" width="200" alt="X Logo"/> </a>  
-<a href="https://www.youtube.com/@OfficialOrcaSlicer"><img src="https://img.shields.io/badge/OfficialOrcaSlicer-FF0000?style=flat&logo=youtube&logoColor=white" width="200" alt="YouTube Logo"/> </a>
-
-#### Join our Discord community:
-
-<a href="https://discord.gg/P4VE9UY9gJ"><img src="https://img.shields.io/badge/-Discord-5865F2?style=flat&logo=discord&logoColor=fff" width="200" alt="discord logo"/> </a>
-
-<table border="2" style="border-color: #ffa500; background-color:rgb(232, 220, 180); color: #856404;">
-<tr>
-<td>
-<strong>⚠️ CAUTION:</strong><br>
-Several clickbait and malicious websites, such as <b>orca-slicer[.]com</b> and <b>orcaslicer[.]net</b>, are pretending to be the official OrcaSlicer site. These sites may redirect you to dangerous downloads or contain misleading information.<br>
-<b>Our only official website is <a href="https://www.orcaslicer.com/">www.orcaslicer.com</a>.</b><br><br>
-If you come across any of these in search results, please <b>report them</b> as unsafe or phishing to help keep the community secure with:<br>
- - <a href="https://safebrowsing.google.com/safebrowsing/report_phish/">Google Safe Browsing</a><br>
- - <a href="https://www.microsoft.com/en-us/wdsi/support/report-unsafe-site">Microsoft Security Intelligence</a><br>
- - <a href="https://ipthreat.net/tools/reportphishing">IPThreat</a>
-</td>
-</tr>
-</table>
+[Download](https://github.com/Fisheye3D/OrcaSlicer/releases) · [Report a problem](https://github.com/Fisheye3D/OrcaSlicer/issues) · [What's different](#whats-different-from-orcaslicer)
 
 </div>
 
-# Main features
+> [!WARNING]
+> **This is a test build.** The profiles slice cleanly, but the start G-code and the parallel, mirror and backup modes haven't been confirmed on a real printer yet. Check your G-code, start with a small print, and stay near the power switch the first time you use a new mode.
 
-- **[Advanced Calibration Tools](https://www.orcaslicer.com/wiki/calibration_guide)**  
-  Comprehensive suite: temperature towers, flow rate, retraction & more for optimal performance.
-- **[Precise Wall](https://www.orcaslicer.com/wiki/quality_settings_precision#precise-wall) and [Seam Control](https://www.orcaslicer.com/wiki/quality_settings_seam)**  
-  Adjust outer wall spacing and apply scarf seams to enhance print accuracy.
-- **[Sandwich Mode](https://www.orcaslicer.com/wiki/quality_settings_wall_and_surfaces#innerouterinner) and [Polyholes](https://www.orcaslicer.com/wiki/quality_settings_precision#polyholes) Support**  
-  Use varied infill [patterns](https://www.orcaslicer.com/wiki/strength_settings_patterns) and accurate hole shapes for improved clarity.
-- **[Overhang](https://www.orcaslicer.com/wiki/quality_settings_overhangs) and [Support Optimization](https://www.orcaslicer.com/wiki#support-settings)**  
-  Modify geometry for printable overhangs with precise support placement.
-- **[Granular Controls and Customization](https://www.orcaslicer.com/wiki#process-settings)**  
-  Fine-tune print speed, layer height, pressure, and temperature with precision.
-- **Network Printer Support**  
-  Seamless integration with Klipper, PrusaLink, and OctoPrint for remote control.
-- **[Mouse Ear Brims](https://www.orcaslicer.com/wiki/others_settings_brim) & [Adaptive Bed Mesh](https://www.orcaslicer.com/wiki/printer_basic_information_adaptive_bed_mesh)**  
-  Automatic brims and adaptive mesh calibration ensure consistent adhesion.
-- **User-Friendly Interface**  
-  Intuitive drag-and-drop design with pre-made profiles for popular printers.
-- **[Open-Source](https://github.com/OrcaSlicer/OrcaSlicer) & [Community Driven](https://discord.gg/P4VE9UY9gJ)**  
-  Regular updates fueled by continuous community contributions.
-- **Wide Printer Compatibility**  
-  Supports a broad range of printers: Bambu Lab, Prusa, Creality, Voron, and more.
-- **[Belt Printer Support](https://www.orcaslicer.com/wiki/belt_printing)**  
-  Slice for belt / conveyor (infinite-Z) printers, with belt-aware supports and a tilted-bed preview. Contributed by [Joseph Robertson (@HarrierPigeon)](https://github.com/HarrierPigeon).
-- **[IDEX/IQEX Parallel Printing Support](https://www.orcaslicer.com/wiki/idex_iqex_parallel_printing)**  
-  Print copies or mirror images of a part on every carriage of an IDEX or IQEX printer at once, with the mode chosen per plate and nozzle clearance zones shown on the bed. Contributed by [Clifford (@cgarwood82)](https://github.com/cgarwood82).
-- Additional features can be found in the [change notes](https://github.com/OrcaSlicer/OrcaSlicer/releases/).
+## Supported printers
 
-# Wiki
+| Printer | Nozzles (mm) | Print modes |
+|---|---|---|
+| Craftbot Flow | 0.25, 0.4, 0.6, 0.8 | Normal |
+| Craftbot Flow XL | 0.25, 0.4, 0.6, 0.8 | Normal |
+| Craftbot Flow IDEX | 0.25, 0.4, 0.6, 0.8 | Normal, parallel, mirror, backup |
+| Craftbot Flow IDEX XL | 0.25, 0.4, 0.6, 0.8 | Normal, parallel, mirror, backup |
 
-The [wiki](https://www.orcaslicer.com/wiki) aims to provide a detailed explanation of the slicer settings, including how to maximize their use and how to calibrate and set up your printer.
+The Craftbot 3, XL, Plus Pro and Flow Wide XL aren't included. For those, use [Skoma93's OrcaSlicer for Craftbot](https://github.com/Skoma93/OrcaSlicer).
 
-- **[Access the wiki here](https://www.orcaslicer.com/wiki)**
-- **[Contribute to the wiki](https://www.orcaslicer.com/wiki/how_to_wiki)**
+## What's different from OrcaSlicer
 
-# Download
+**Printing**
+- A Craftbot Flow G-code flavor that sends only commands the stock Craftbot firmware lists
+- IDEX modes through OrcaSlicer's own IDEX support, set separately for each plate
+- In parallel and mirror, each head uses the temperature of its own filament
+- In two-material prints, the second head warms up with the bed, waits on standby and heats fully about 45 seconds before its turn
+- A 15 mm prime on every head change
 
-## Stable Release
+**Presets**
+- Printer, print and filament presets for every printer above
+- 11 more filament presets for the Flow IDEX XL: PLA, PLA Silk, PETG, PETG-CF, ABS, ASA, PA, PA-CF, PC, PVA and TPU
+- Dual Material and Soluble Support print presets for the IDEX printers with 0.4 mm nozzles
 
-📥 **[Download the Latest Stable Release](https://github.com/OrcaSlicer/OrcaSlicer/releases/latest)**  
-Visit our GitHub Releases page for the latest stable version of OrcaSlicer, recommended for most users.  
-Windows and macOS release and nightly builds are code signed.
+**Network**
+- Send prints straight to the printer. The password is kept in your system's credential store, not in the preset.
 
-## Nightly Builds
+**The app**
+- Its own name, icon and settings folder, so it installs next to a regular OrcaSlicer
+- No automatic updates from OrcaSlicer, which would replace this build. **Check for Updates** opens the releases page here.
 
-🌙 **[Download the Latest Nightly Build](https://github.com/OrcaSlicer/OrcaSlicer/releases/tag/nightly-builds)**  
-Explore the latest developments in OrcaSlicer with our nightly builds. Feedback on these versions is highly appreciated.
+Everything else is OrcaSlicer. Its [wiki](https://www.orcaslicer.com/wiki) covers the rest of the program.
 
-# How to install
+## Install
 
-## Windows
+Get the latest build from the [releases page](https://github.com/Fisheye3D/OrcaSlicer/releases). Each release lists the files it has and how to open them on your system. The builds aren't signed with a paid developer certificate, so your computer may show a warning the first time.
 
-Download the **Windows Installer exe** for your preferred version from the [releases page](https://github.com/OrcaSlicer/OrcaSlicer/releases). Both `x64` and `arm64` installers are published — pick the one matching your CPU.
+To bring over your own presets, export them from your other slicer and import them here.
 
-- *For convenience there is also a portable build available.*
-    <details>
-    <summary>Troubleshooting</summary>
+## Printing in parallel or mirror mode
 
-  - *If you have troubles to run the build, you might need to install following runtimes:*
-  - [MicrosoftEdgeWebView2RuntimeInstallerX64](https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v1.0.10-sf2/MicrosoftEdgeWebView2RuntimeInstallerX64.exe)
-    - [Details of this runtime](https://aka.ms/webview2)
-    - [Alternative Download Link Hosted by Microsoft](https://go.microsoft.com/fwlink/p/?LinkId=2124703)
-  - [vcredist2019_x64](https://github.com/OrcaSlicer/OrcaSlicer/releases/download/v1.0.10-sf2/vcredist2019_x64.exe)
-    - [Alternative Download Link Hosted by Microsoft](https://aka.ms/vs/17/release/vc_redist.x64.exe)
-    - This file may already be available on your computer if you've installed visual studio.  Check the following location: `%VCINSTALLDIR%Redist\MSVC\v142`
-    </details>
+1. Choose a Craftbot Flow IDEX or IDEX XL printer.
+2. In **Prepare**, find the IDEX icon at the bottom of the column of icons beside the plate.
+3. Right-click it and pick a mode. Left-clicking steps through them.
+4. Put your part on the left half. A ghost shows where the second head prints its copy.
 
-### Microsoft Store
+| Mode | What it does | G-code |
+|---|---|---|
+| Primary | Normal printing with one or two materials | `M9006 S0` |
+| Mirror | The right head prints a mirrored copy | `M9006 S1` |
+| Parallel | The right head prints an identical copy | `M9006 S2` |
+| Backup | Selects the firmware's backup mode | `M9006 S5` |
 
-Install from the [Microsoft Store](https://apps.microsoft.com/detail/9mv6gl23xm59) when you prefer a Store-signed package (helps on Windows 11 Smart App Control).
+## Build it yourself
 
-### Windows Package Manager
+| System | Command |
+|---|---|
+| Windows | `build_win.bat -d`, then `build_win.bat -s` |
+| macOS | `./build_release_macos.sh` |
+| Linux | `./build_linux.sh -u`, then `./build_linux.sh -dsi` |
 
-```shell
-winget install --id=SoftFever.OrcaSlicer -e
-```
+You need the same tools as for OrcaSlicer; its [build guide](https://www.orcaslicer.com/wiki/how_to_build) lists them. The `craftyorca` branch holds this build, and `main` follows the official OrcaSlicer.
 
-## Mac
+## Reporting a problem
 
-1. Download the universal DMG, which runs on both Apple Silicon and Intel Macs.
-2. Drag OrcaSlicer.app to Application folder.
-3. *If you want to run a build from a PR, you also need to follow the instructions below:*
+Open an [issue here](https://github.com/Fisheye3D/OrcaSlicer/issues), not with the OrcaSlicer project. Include your printer model, the CraftyOrca version, and the project file or G-code.
 
-    <details>
-    <summary>Quarantine</summary>
+## Credits and license
 
-    - Option 1 (You only need to do this once. After that the app can be opened normally.):
-      - Step 1: Hold _cmd_ and right click the app, from the context menu choose **Open**.
-      - Step 2: A warning window will pop up, click _Open_
+- [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer), which this is built on, and the projects behind it: Bambu Studio, PrusaSlicer, SuperSlicer and Slic3r. Its [original README](https://github.com/OrcaSlicer/OrcaSlicer#readme) has the full history and credits.
+- [Skoma93](https://github.com/Skoma93/OrcaSlicer), whose Craftbot fork the printer profiles, G-code flavor and network printing grew from
 
-    - Option 2:
-      Execute this command in terminal:
+CraftyOrca is licensed under the [GNU Affero General Public License, version 3](LICENSE.txt), like OrcaSlicer. It's an unofficial community project and isn't affiliated with or endorsed by Craftbot or OrcaSlicer.
 
-      ```shell
-      xattr -dr com.apple.quarantine /Applications/OrcaSlicer.app
-      ```
-
-    - Option 3:
-        - Step 1: open the app, a warning window will pop up  
-            ![mac_cant_open](./SoftFever_doc/mac_cant_open.png)
-        - Step 2: in `System Settings` -> `Privacy & Security`, click `Open Anyway`:  
-            ![mac_security_setting](./SoftFever_doc/mac_security_setting.png)
-    </details>
-
-### Homebrew Cask
-
-```shell
-brew install --cask orcaslicer
-```
-
-The [Homebrew cask](https://formulae.brew.sh/cask/orcaslicer) installs the official macOS DMG from [GitHub Releases](https://github.com/OrcaSlicer/OrcaSlicer/releases).
-
-## Linux
-
-### Flathub (Recommended)
-
-OrcaSlicer is available through FlatHub:
-
-<a href='https://flathub.org/apps/com.orcaslicer.OrcaSlicer'><img width='240' alt='Download on Flathub' src='https://dl.flathub.org/assets/badges/flathub-badge-en.png'/></a>
-
-Install from the command line:
-
-```shell
-flatpak install flathub com.orcaslicer.OrcaSlicer
-flatpak run com.orcaslicer.OrcaSlicer
-```
-
-It can also be installed through graphical software managers (KDE Discover, GNOME Software, etc.) when Flathub is enabled. Search for **OrcaSlicer** in your software center.
-
-### AppImage
-
-AppImages are published for both **x86_64** and **aarch64** (ARM64). Pick the file matching your CPU — the ARM64 build has `aarch64` in its name (e.g. `OrcaSlicer_Linux_AppImage_Ubuntu2404_aarch64_*.AppImage`).
-
- 1. Download App image from the [releases page](https://github.com/OrcaSlicer/OrcaSlicer/releases).
- 2. Double click the downloaded file to run it.
-
- 3. If you run into trouble executing it, try this command in the terminal:
-    `chmod +x /path_to_appimage/OrcaSlicer_Linux.AppImage`
-
-# How to Compile
-
-All updated build instructions for Windows, macOS, and Linux are now available on the official [OrcaSlicer Wiki - How to build](https://www.orcaslicer.com/wiki/how_to_build) page.
-
-Please refer to the wiki to ensure you're following the latest and most accurate steps for your platform.
-
-# Klipper Note
-
-If you're running Klipper, it's recommended to add the following configuration to your `printer.cfg` file.
-
-```gcode
-# Enable object exclusion
-[exclude_object]
-
-# Enable arcs support
-[gcode_arcs]
-resolution: 0.1
-```
-
-# Supports
-
-**OrcaSlicer** is an open-source project, and we're deeply grateful to all our sponsors and backers.  
-Their generous support helps fund filaments and other essential 3D printing materials for the project.  
-Thank you! :)
-
-## Sponsors
-
-<table>
-<tr>
-<td>
-<a href="https://qidi3d.com/" style="display:inline-block; border-radius:8px; background:#fff;">
-  <img src="SoftFever_doc\sponsor_logos\QIDI.png" alt="QIDI" width="100" height="100">
-</a>
-</td>
-<td>
-<a href="https://bigtree-tech.com/" style="display:inline-block; border-radius:8px; background:#222;">
-    <img src="SoftFever_doc\sponsor_logos\BigTreeTech.png" alt="BIGTREE TECH" width="100" height="100">
-</a>
-</td>
-</tr>
-</table>
-
-## Backers:
-
-**Ko-fi supporters** ☕: [Backers list](https://github.com/user-attachments/files/16147016/Supporters_638561417699952499.csv)
-
-## Support the project
-
-<a href="https://github.com/sponsors/SoftFever"><img src="https://img.shields.io/badge/GitHub%20Sponsors-30363D?style=flat&logo=GitHub-Sponsors&logoColor=EA4AAA" height="50"></a>  
-<a href="https://ko-fi.com/G2G5IP3CP"><img src="https://img.shields.io/badge/Support_me_on_Ko--fi-FF5E5B?style=flat&logo=ko-fi&logoColor=white" height="50"></a>  
-<a href="https://paypal.me/softfever3d"><img src="https://img.shields.io/badge/PayPal-003087?style=flat&logo=paypal&logoColor=fff" height="50"></a>
-
-## Some Background
-
-Open-source slicing has always been built on a tradition of collaboration and attribution. [Slic3r](https://github.com/Slic3r/Slic3r), created by Alessandro Ranellucci and the RepRap community, laid the foundation. [PrusaSlicer](https://github.com/prusa3d/PrusaSlicer) by Prusa Research built on Slic3r and acknowledged that heritage. [Bambu Studio](https://github.com/bambulab/BambuStudio) in turn forked from PrusaSlicer, and [SuperSlicer](https://github.com/supermerill/SuperSlicer) by @supermerill extended PrusaSlicer with community-driven enhancements. Each project carried the work of its predecessors forward, crediting those who came before.
-
-OrcaSlicer began in that same spirit, drawing from BambuStudio, PrusaSlicer, and ideas inspired by CuraSlicer and SuperSlicer. But it has since grown far beyond its origins. Through relentless innovation — introducing advanced calibration tools, precise wall and seam control, tree supports, adaptive slicing, and hundreds of other features — OrcaSlicer has become the most widely used and actively developed open-source slicer in the 3D printing community. Many of its innovations have been adopted by other slicers, making it a driving force for the entire industry.
-
-The OrcaSlicer logo was designed by community member [Justin Levine](https://github.com/jal-co).
-
-# License
-
-- **OrcaSlicer** is licensed under the GNU Affero General Public License, version 3.
-- The **GNU Affero General Public License**, version 3 ensures that if you use any part of this software in any way (even behind a web server), your software must be released under the same license.
-- OrcaSlicer includes a **pressure advance calibration pattern test** adapted from Andrew Ellis' generator, which is licensed under GNU General Public License, version 3. Ellis' generator is itself adapted from a generator developed by Sineos for Marlin, which is licensed under GNU General Public License, version 3.
-- The **Bambu networking plugin** is based on non-free libraries from BambuLab. It is optional to OrcaSlicer and provides extended functionalities for Bambulab printer users.
+Notices carried over from OrcaSlicer:
+- The pressure advance pattern test is adapted from Andrew Ellis' generator, itself adapted from Sineos' generator for Marlin. Both are licensed under GPL version 3.
+- The optional Bambu networking plugin is based on non-free libraries from Bambu Lab.

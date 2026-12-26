@@ -745,7 +745,7 @@ oninit_switch_done:
   ; default would land in that account's profile, where no user sees it. An
   ; interactive run keeps the per-user default: its folder page shows the scope
   ; and the user chooses.
-  StrCmp $ScopeSwitch "-1" oninit_deploy_default_done
+  StrCmp $ScopeSwitch "-1" 0 oninit_deploy_default_done
   StrCmp $TreeCalled "1" oninit_deploy_default_done
   IfSilent 0 oninit_deploy_default_done
   Call IsElevated

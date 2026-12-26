@@ -30,6 +30,9 @@ on:
         description: 'Linux (x86_64 and ARM64)'
         type: boolean
         default: true
+      from_run:
+        description: 'Also publish the files of this earlier run (its number)'
+        default: ''
 
 permissions:
   contents: read
@@ -122,6 +125,14 @@ jobs:
         run: |
           .\build_win.bat --installer --arch x64 --build-dir build --deps-dir "$($env:GITHUB_WORKSPACE.Replace('\', '/'))/deps/build" -l -x
           exit $LASTEXITCODE
+
+      # Kept even when the check below fails. Publishing only takes names that start with craftyorca-.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: unchecked-installer
+          path: build/CraftyOrca_Windows_Installer_*.exe
+          if-no-files-found: error
+          retention-days: 3
 
       # A per-user install must hold the program and the Craftbot profiles, and remove itself.
       - name: Install, check and uninstall
@@ -321,7 +332,7 @@ jobs:
     name: Publish pre-release
     needs: [installer, linux, macos]
     # always(), so a Mac job that GitHub dropped does not hold back the rest either.
-    if: ${{ always() && contains(needs.*.result, 'success') }}
+    if: ${{ always() && (contains(needs.*.result, 'success') || inputs.from_run) }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -354,13 +365,24 @@ jobs:
           merge-multiple: true
           path: out
 
+      - if: inputs.from_run
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.from_run }}
+          github-token: ${{ github.token }}
+          pattern: craftyorca-*
+          merge-multiple: true
+          path: out
+
       - name: Publish
         run: |
           notes=packaging/craftyorca/release-notes.md
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --notes-file "$notes"
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease \
+            # The branch, not the commit: GitHub refuses to tag an older commit whose workflow files
+            # differ from the branch's.
+            gh release create "$TAG" --target "$GITHUB_REF_NAME" --prerelease \
               --title "CraftyOrca test build (${TAG#craftyorca-v})" --notes-file "$notes"
           fi
           cd out

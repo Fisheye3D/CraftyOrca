@@ -27,5 +27,8 @@
 		"Craftbot Flow IDEX 0.4 nozzle",
 		"Craftbot Flow IDEX XL 0.4 nozzle"
 	],
-	"initial_layer_acceleration": "500"
+	"initial_layer_acceleration": "500",
+	"ooze_prevention": "1",
+	"standby_temperature_delta": "-20",
+	"preheat_time": "45"
 }

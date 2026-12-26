@@ -1,3 +1,5 @@
+<img src="resources/images/OrcaSlicer_gradient.svg" alt="CraftyOrca logo" width="140">
+
 # CraftyOrca
 
 An unofficial build of [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) for Craftbot Flow printers: Flow, Flow XL, Flow IDEX and Flow IDEX XL. It adds the Craftbot G-code flavor, printer, filament and process profiles with parallel, mirror and backup modes, and sending prints over the network.
@@ -11,7 +13,7 @@ The profiles build on [Skoma93's OrcaSlicer fork for Craftbot](https://github.co
 <div align="center">
 
 <picture>
-  <img alt="OrcaSlicer logo" src="resources/images/OrcaSlicer.png" width="15%" height="15%">
+  <img alt="OrcaSlicer logo" src="https://raw.githubusercontent.com/OrcaSlicer/OrcaSlicer/main/resources/images/OrcaSlicer.png" width="15%" height="15%">
 </picture>
 
 <a href="https://trendshift.io/repositories/15552" target="_blank"><img src="https://trendshift.io/api/badge/repositories/15552" alt="OrcaSlicer%2FOrcaSlicer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>

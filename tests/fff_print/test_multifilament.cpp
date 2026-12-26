@@ -1662,6 +1662,72 @@ TEST_CASE("An IMEX plate whose filament never routes to the Primary tool is bloc
     CHECK(err.string.find("T3") != std::string::npos);   // where the filament actually lives
 }
 
+// A copying or mirroring head follows the paths sliced for the primary's nozzle, so the two need one size.
+TEST_CASE("An IMEX plate is blocked when its copying heads have different nozzle sizes", "[MultiFilament][IMEX]")
+{
+    const std::string mode    = GENERATE("primary", "copy", "mirror");
+    const double      right   = GENERATE(0.4, 0.8);
+    DynamicPrintConfig config = multifilament_config(2);
+    config.set_deserialize_strict({
+        { "nozzle_diameter",           "0.4," + std::to_string(right) },
+        { "printer_extruder_id",       "1,2" },
+        { "printer_extruder_variant",  "Direct Drive Standard,Direct Drive Standard" },
+        { "extruder_printable_height", "0,0" },
+        { "filament_self_index",       "1,2" },
+        { "is_imex",                   "1" },
+        { "imex_mode_names",           "primary;copy;mirror" },
+        { "imex_mode_active_tools",    "0:P;0:P,1:C;0:P,1:M" },
+        { "imex_parallel_mode",        mode },
+        { "layer_height",              "0.2" },
+        { "layer_change_gcode",        "G92 E0" },
+    });
+    size_flush_to_nozzles(config);
+
+    Slic3r::Model model;
+    Slic3r::Print print;
+    init_print({ cube(20) }, print, model, config);
+    const StringObjectException err = print.validate();
+
+    INFO("mode " << mode << ", right nozzle " << right << ": " << err.string);
+    const bool blocked = mode != "primary" && right != 0.4;
+    CHECK(err.string.empty() != blocked);
+    CHECK(err.opt_key == (blocked ? "nozzle_diameter" : ""));
+}
+
+// A line width given in percent follows the nozzle of the head that prints the line, which is what lets
+// one process preset print with a 0.4 and a 0.8 nozzle on the same plate.
+TEST_CASE("Percent line widths follow the nozzle of each head", "[MultiFilament]")
+{
+    DynamicPrintConfig config = multifilament_config(2);
+    config.set_deserialize_strict({
+        { "nozzle_diameter",           "0.4,0.8" },
+        { "printer_extruder_id",       "1,2" },
+        { "printer_extruder_variant",  "Direct Drive Standard,Direct Drive Standard" },
+        { "extruder_printable_height", "0,0" },
+        { "filament_self_index",       "1,2" },
+        { "single_extruder_multi_material", "0" },
+        { "layer_height",              "0.2" },
+        { "outer_wall_line_width",     "105%" },
+        { "enable_prime_tower",        "0" },
+    });
+    size_flush_to_nozzles(config);
+
+    const std::vector<std::vector<ConfigBase::SetDeserializeItem>> overrides{ { { "extruder", "1" } }, { { "extruder", "2" } } };
+    std::vector<TriangleMesh> meshes;
+    meshes.push_back(cube(20));
+    meshes.push_back(cube(20));
+    Slic3r::Model model;
+    Slic3r::Print print;
+    init_print(std::move(meshes), print, model, config, &overrides);
+
+    REQUIRE(print.objects().size() == 2);
+    std::vector<double> widths;
+    for (const PrintObject *object : print.objects())
+        widths.push_back(object->printing_region(0).flow(*object, frExternalPerimeter, 0.2).width());
+    CHECK_THAT(widths[0], Catch::Matchers::WithinAbs(0.42, 1e-4));
+    CHECK_THAT(widths[1], Catch::Matchers::WithinAbs(0.84, 1e-4));
+}
+
 // A mixed filament is blended at the nozzle by its component toolheads, which a parallel
 // mode is already using to print copies. Unsupported regardless of where the components
 // route, so this must refuse even though component filament 1 sits on the declared primary

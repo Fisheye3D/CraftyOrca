@@ -512,6 +512,12 @@ public:
     static std::string          printer_preset_variant(const Preset &preset);
     // ORCA: the preset of the selected printer's variant `printer_variant` a pick of the nozzle switches to.
     Preset *                    get_printer_preset_of_variant(const std::string &printer_variant);
+    // The per-extruder settings that follow the nozzle size of the selected printer: nozzle_diameter and those its
+    // variants set differently, such as the layer height limits and the retraction length.
+    std::vector<std::string>    nozzle_size_options() const;
+    // Fits one extruder of `config`, a config of the selected printer, with the nozzle of `printer_variant`: it takes
+    // its nozzle_size_options() from a preset of that variant. False, with `config` unchanged, when none has the nozzle.
+    bool                        set_extruder_nozzle(DynamicPrintConfig &config, size_t extruder, const std::string &printer_variant);
 
     PresetCollection            prints;
     PresetCollection            sla_prints;

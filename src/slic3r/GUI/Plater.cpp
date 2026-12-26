@@ -804,6 +804,7 @@ struct ExtruderGroup : StaticBox
 
         Label *    prefix         = nullptr;
         Label *    diameter_label = nullptr; // read-only nozzle diameter of this extruder
+        ComboBox * diameter       = nullptr; // the same as a pick, where the extruders' nozzles are set one by one
         ComboBox * flow           = nullptr;
     };
 
@@ -834,9 +835,13 @@ struct ExtruderGroup : StaticBox
     // Show `count` nozzle rows, one per extruder, each prefixed with T<index> when count > 1.
     void   SetNozzleRowCount(size_t count);
     size_t NozzleRowCount() const { return nozzle_row_count; }
-    // Nozzle diameter readout of the shown rows, one value per extruder. A listing card cannot edit
-    // it: the diameter belongs to the machine variant the printer preset selects, not to the extruder.
-    void   SetRowDiameters(const std::vector<double> &diameters);
+    // Nozzle diameters of the shown rows, one value per extruder. They are a readout, because the diameter
+    // belongs to the machine variant the printer preset selects, unless `choices` lists nozzles to pick from.
+    void   SetRowDiameters(const std::vector<double> &diameters, const std::vector<std::string> &choices = {});
+    // Names the shown rows, in place of T1, T2...
+    void   SetRowNames(const std::vector<wxString> &names);
+    // Called with the row and the nozzle picked in it.
+    std::function<void(size_t, const wxString &)> on_pick_diameter;
 
     NozzleRow create_nozzle_row();
     // Widths the prefix and diameter labels of the visible rows so that the flow combos of a column
@@ -876,6 +881,7 @@ struct ExtruderGroup : StaticBox
         for (const NozzleRow &row : rows) {
             row.prefix->SetFont(NozzleRow::prefix_font());
             row.diameter_label->SetFont(NozzleRow::diameter_font());
+            row.diameter->Rescale();
             row.flow->Rescale();
         }
         update_row_widths();
@@ -1046,6 +1052,12 @@ struct Sidebar::priv
     // Switch to the printer preset offering `diameter`: the one PresetBundle::get_printer_preset_of_variant() gives a
     // pick, which prefers the user presets, and with `device_sync` PresetBundle::get_similar_printer_preset()'s.
     bool switch_diameter_to(const wxString &diameter, bool device_sync = false);
+    // The nozzles to pick from where the heads of a printer are fitted one by one: the single-size variants of an
+    // IDEX/IQEX printer. Empty for every other printer, whose nozzles follow the variant.
+    static std::vector<std::string> head_nozzle_choices();
+    // Fits `extruders` with the nozzle `diameter`. Heads of different sizes are edits of the selected printer preset;
+    // once all have one size, that size's own preset is selected.
+    bool pick_head_nozzles(const std::vector<size_t> &extruders, const wxString &diameter);
     void update_sync_status(const MachineObject* obj);
 
     // Filament Track Switch (H2-family accessory): true only when the connected printer is the
@@ -1173,9 +1185,10 @@ void Sidebar::priv::layout_printer(bool isBBL, bool isDual)
         });
 
         // The variant box switches the machine variant. The card below lists the nozzles when there
-        // are flow variants to choose or extruders of different diameters; otherwise the box says it all.
+        // are flow variants to choose, extruders of different diameters or heads to fit one by one;
+        // otherwise the box says it all.
         panel_nozzle_dia->Show(true);
-        extruder_single_sizer->Show(has_flow_variant || (multi_extruder_rows && mixed_diameters));
+        extruder_single_sizer->Show(has_flow_variant || (multi_extruder_rows && (mixed_diameters || !head_nozzle_choices().empty())));
         single_extruder->SetNozzleRowCount(multi_extruder_rows ? size_t(extruder_count) : 1);
     } else {
         panel_nozzle_dia->Show(false);
@@ -1713,6 +1726,18 @@ ExtruderGroup::NozzleRow ExtruderGroup::create_nozzle_row()
     row.diameter_label->SetForegroundColour(StateColor::darkModeColorFor(wxColour("#363636")));
     row.diameter_label->Hide();
 
+    row.diameter = new ComboBox(this, wxID_ANY, wxString(""), wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY);
+    row.diameter->SetToolTip(_L("Nozzle diameter"));
+    row.diameter->Bind(wxEVT_COMBOBOX, [this, row_index, combo = row.diameter](wxCommandEvent &) {
+        // Deferred, because the pick refills this very combo.
+        CallAfter([this, row_index, value = combo->GetValue()]() {
+            if (on_pick_diameter)
+                on_pick_diameter(row_index, value);
+        });
+    });
+    use_nozzle_row_font(row.diameter);
+    row.diameter->Hide();
+
     auto combo_flow = new ComboBox(this, wxID_ANY, wxString(""), wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY);
     combo_flow->GetDropDown().SetUseContentWidth(true);
     combo_flow->Bind(wxEVT_COMBOBOX, [this, row_index, combo_flow](wxCommandEvent &evt) {
@@ -1739,6 +1764,7 @@ ExtruderGroup::NozzleRow ExtruderGroup::create_nozzle_row()
     if (row_index == 0)
         row_sizer->Add(combo_diameter, 1, wxRIGHT, FromDIP(5));
     row_sizer->Add(row.diameter_label, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(5));
+    row_sizer->Add(row.diameter, 1, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(5));
     row_sizer->Add(row.flow, 1);
     // Row-major: T1 T2 on the first line, T3 T4 on the second, and so on.
     row_columns[row_index % 2]->Add(row_sizer, 0, wxEXPAND | wxBOTTOM, FromDIP(5));
@@ -1764,13 +1790,27 @@ void ExtruderGroup::update_row_widths()
     }
 }
 
-void ExtruderGroup::SetRowDiameters(const std::vector<double> &diameters)
+void ExtruderGroup::SetRowNames(const std::vector<wxString> &names)
+{
+    for (size_t i = 0; i < std::min(nozzle_row_count, names.size()); ++i)
+        rows[i].prefix->SetLabelText(names[i]);
+    update_row_widths();
+}
+
+void ExtruderGroup::SetRowDiameters(const std::vector<double> &diameters, const std::vector<std::string> &choices)
 {
     for (size_t i = 0; i < std::min(nozzle_row_count, diameters.size()); ++i) {
         // Spelled like the calibration dialogs spell a nozzle diameter, "0.4 mm".
         const wxString text = from_u8(get_diameter_string(diameters[i]));
         rows[i].diameter_label->SetLabelText(text);
         rows[i].diameter_label->SetToolTip(text + " mm");
+        rows[i].diameter_label->Show(choices.empty());
+        rows[i].diameter->Show(!choices.empty());
+        rows[i].diameter->Clear();
+        for (const std::string &choice : choices)
+            rows[i].diameter->Append(from_u8(choice));
+        // A diameter that is no choice, typed in the printer settings, is still shown.
+        rows[i].diameter->SetValue(text);
     }
     update_row_widths();
     Layout();
@@ -1797,6 +1837,7 @@ void ExtruderGroup::SetNozzleRowCount(size_t count)
     for (size_t i = row_count; i < rows.size(); ++i) {
         rows[i].prefix->Hide();
         rows[i].diameter_label->Hide();
+        rows[i].diameter->Hide();
         rows[i].flow->Hide();
     }
 
@@ -1980,6 +2021,53 @@ bool Sidebar::priv::switch_diameter_to(const wxString &diameter, bool device_syn
     }
     preset->is_visible = true; // force visible
     return wxGetApp().get_tab(Preset::TYPE_PRINTER)->select_preset(preset->name);
+}
+
+std::vector<std::string> Sidebar::priv::head_nozzle_choices()
+{
+    PresetBundle             &preset_bundle = *wxGetApp().preset_bundle;
+    const DynamicPrintConfig &cfg           = preset_bundle.printers.get_edited_preset().config;
+    const auto               *is_imex       = cfg.option<ConfigOptionBool>("is_imex");
+    if (is_imex == nullptr || !is_imex->value || preset_bundle.is_bbl_vendor() || preset_bundle.get_printer_extruder_count() < 2)
+        return {};
+    std::vector<std::string> choices = preset_bundle.printers.diameters_of_selected_printer();
+    choices.erase(std::remove_if(choices.begin(), choices.end(), [](const std::string &variant) {
+        return variant.empty() || variant.find_first_not_of("0123456789.") != std::string::npos;
+    }), choices.end());
+    return choices.size() > 1 ? choices : std::vector<std::string>();
+}
+
+bool Sidebar::priv::pick_head_nozzles(const std::vector<size_t> &extruders, const wxString &diameter)
+{
+    PresetBundle      &preset_bundle = *wxGetApp().preset_bundle;
+    Tab               *printer_tab   = wxGetApp().get_tab(Preset::TYPE_PRINTER);
+    const std::string  variant       = into_u8(diameter);
+    const Preset      &selected      = preset_bundle.printers.get_selected_preset();
+    const DynamicPrintConfig before  = preset_bundle.printers.get_edited_preset().config;
+    DynamicPrintConfig config        = before;
+    for (size_t extruder : extruders)
+        if (!preset_bundle.set_extruder_nozzle(config, extruder, variant)) {
+            // Shows the nozzle the head still has.
+            plater->sidebar().update_presets(Preset::TYPE_PRINTER);
+            return false;
+        }
+
+    const std::vector<double> &nozzles = config.option<ConfigOptionFloats>("nozzle_diameter")->values;
+    const bool one_size = std::all_of(nozzles.begin(), nozzles.end(), [&nozzles](double nozzle) { return is_approx(nozzle, nozzles.front()); });
+    if (!one_size || PresetBundle::printer_preset_variant(selected) == variant) {
+        printer_tab->load_config(config);
+        return true;
+    }
+    // Take back the picks made here first, so that the switch asks only about other unsaved changes.
+    config = before;
+    for (const std::string &key : preset_bundle.nozzle_size_options())
+        if (const ConfigOption *option = selected.config.option(key))
+            config.set_key_value(key, option->clone());
+    printer_tab->load_config(config);
+    if (switch_diameter_to(diameter))
+        return true;
+    printer_tab->load_config(before);
+    return false;
 }
 
 static bool is_skip_high_flow_printer(const std::string& printer)
@@ -3161,9 +3249,7 @@ Sidebar::Sidebar(Plater *parent)
             // rebuilds this very combo.
             const wxString diameter = p->combo_nozzle_dia->GetValue();
             p->combo_nozzle_dia->CallAfter([this, diameter]() {
-                p->is_switching_diameter = true;
-                p->switch_diameter_to(diameter);
-                p->is_switching_diameter = false;
+                pick_nozzle_variant(into_u8(diameter));
             });
             e.Skip();
         });
@@ -3356,6 +3442,11 @@ Sidebar::Sidebar(Plater *parent)
         p->left_extruder->SetOnHoverClick([]() { GUI::manuallySetNozzleCount(0); });
         p->right_extruder->SetOnHoverClick([]() { GUI::manuallySetNozzleCount(1); });
         p->single_extruder->SetEditEnabled(false);
+        p->single_extruder->on_pick_diameter = [this](size_t extruder, const wxString &diameter) {
+            p->is_switching_diameter = true;
+            p->pick_head_nozzles({extruder}, diameter);
+            p->is_switching_diameter = false;
+        };
         // Orca: keep the floating switcher icon aligned with the left extruder's AMS row when the
         // extruder card is resized (the overlay is absolutely positioned, not managed by a sizer).
         p->left_extruder->Bind(wxEVT_SIZE, [this](wxSizeEvent &evt) {
@@ -4254,8 +4345,23 @@ void Sidebar::update_presets(Preset::Type preset_type)
                 update_extruder_variant(*p->single_extruder, row, int(row));
             //if (!p->is_switching_diameter)
                 update_extruder_diameter(0, *p->single_extruder);
-            // The card reads the nozzles out, the variant box above is what switches the machine.
-            p->single_extruder->SetRowDiameters(nozzle_diameter->values);
+            // The card reads the nozzles out, the variant box above is what switches the machine. On an
+            // IDEX/IQEX printer the card also fits each head with its own nozzle.
+            const std::vector<std::string> head_nozzles = multi_extruder_rows ? Sidebar::priv::head_nozzle_choices() : std::vector<std::string>();
+            p->single_extruder->SetRowDiameters(nozzle_diameter->values, head_nozzles);
+            if (multi_extruder_rows) {
+                std::vector<wxString> names;
+                for (size_t row = 0; row < p->single_extruder->NozzleRowCount(); ++row)
+                    names.push_back(wxString::Format("T%d", int(row) + 1));
+                // Two heads on one gantry are the left and the right one.
+                if (!head_nozzles.empty() && names.size() == 2 && imex_cfg_int(printer_preset.config, "imex_gantry_count") <= 1) {
+                    names = {_L_CONTEXT("Left", "Nozzle position"), _L_CONTEXT("Right", "Nozzle position")};
+                    if (const auto layout = imex_cfg_enum<ImexToolLayout>(printer_preset.config, "imex_tool_layout");
+                        layout == ImexToolLayout::FrontRight || layout == ImexToolLayout::RearRight)
+                        std::swap(names[0], names[1]);
+                }
+                p->single_extruder->SetRowNames(names);
+            }
             if (multi_extruder_rows) {
                 // The hidden left/right cards keep mirroring the first extruders' diameters: the
                 // device sync path (a connected Bambu printer or a printer agent) still reads them.
@@ -4272,6 +4378,11 @@ void Sidebar::update_presets(Preset::Type preset_type)
             // nozzle, not the variant it inherited (PresetBundle::printer_preset_variant()).
             const int variant = p->combo_nozzle_dia->FindString(PresetBundle::printer_preset_variant(printer_preset));
             p->combo_nozzle_dia->SetSelection(variant != wxNOT_FOUND ? variant : (*p->single_extruder).combo_diameter->GetSelection());
+            // Heads of different sizes match no size of the list, where a pick fits them all.
+            if (!head_nozzles.empty() && std::any_of(nozzle_diameter->values.begin(), nozzle_diameter->values.end(), [nozzle_diameter](double value) {
+                    return !is_approx(value, nozzle_diameter->values.front());
+                }))
+                p->combo_nozzle_dia->SetValue(_L("Mix"));
             
             // ORCA update nozzle type
             const auto& full_config = wxGetApp().preset_bundle->full_config();
@@ -6455,7 +6566,15 @@ bool Sidebar::pick_nozzle_variant(const std::string &variant)
 {
     // As the variant combo's pick does, without its deferral: the combo is rebuilt by the preset switch.
     p->is_switching_diameter = true;
-    const bool switched      = p->switch_diameter_to(from_u8(variant));
+    // On a printer whose heads are fitted one by one, a size fits them all.
+    const std::vector<std::string> choices = Sidebar::priv::head_nozzle_choices();
+    bool switched;
+    if (std::find(choices.begin(), choices.end(), variant) != choices.end()) {
+        std::vector<size_t> extruders(size_t(wxGetApp().preset_bundle->get_printer_extruder_count()));
+        std::iota(extruders.begin(), extruders.end(), size_t(0));
+        switched = p->pick_head_nozzles(extruders, from_u8(variant));
+    } else
+        switched = p->switch_diameter_to(from_u8(variant));
     p->is_switching_diameter = false;
     return switched;
 }

@@ -33,6 +33,11 @@ The Craftbot 3, XL, Plus Pro and Flow Wide XL aren't included. For those, use [S
 - In two-material prints, the second head warms up with the bed, waits on standby and heats fully about 45 seconds before its turn
 - A 15 mm prime on every head change
 
+**Different nozzle sizes on each head**
+- Pick the **Left** and **Right** nozzle right in the Printer panel, such as 0.4 for walls and 0.8 for infill, without opening the printer settings
+- Line widths, retraction and layer height limits follow the nozzle on each head
+- Parallel and mirror need the same size on both heads, and CraftyOrca stops you if they differ
+
 **Presets**
 - Printer, print and filament presets for every printer above
 - 11 more filament presets for the Flow IDEX XL: PLA, PLA Silk, PETG, PETG-CF, ABS, ASA, PA, PA-CF, PC, PVA and TPU
@@ -53,12 +58,24 @@ Get the latest build from the [releases page](https://github.com/Fisheye3D/Craft
 
 To bring over your own presets, export them from your other slicer and import them here.
 
+## Using two nozzle sizes
+
+On a Craftbot Flow IDEX or IDEX XL:
+
+1. In **Prepare**, set **Left** and **Right** in the Printer panel to the nozzles on your printer. **Variant** then reads *Mix*. Picking a size there puts both heads back on that size.
+2. Load a filament for each head: filament 1 prints with the left head and filament 2 with the right.
+3. Choose what each head prints. Give a whole part to a filament, or use the filament settings under **Multimaterial** in the print settings, such as filament 2 for sparse infill.
+4. Pick a layer height both nozzles can print. With 0.4 and 0.8, that is 0.16 to 0.30 mm.
+
+To keep the combination, save it as your own printer preset. If you use your own print presets, enter their line widths in percent, not mm, so they fit both nozzles.
+
 ## Printing in parallel or mirror mode
 
 1. Choose a Craftbot Flow IDEX or IDEX XL printer.
 2. In **Prepare**, pick a mode from **IDEX mode** in the Printer panel. It applies to the selected plate.
 3. Or use the IDEX icon at the bottom of the column beside the plate: right-click for the list, left-click to step through it. Both change the same setting.
-4. Put your part on the left half. A ghost shows where the second head prints its copy.
+4. Make sure both heads have the same nozzle size.
+5. Put your part on the left half. A ghost shows where the second head prints its copy.
 
 | Mode | What it does | G-code |
 |---|---|---|

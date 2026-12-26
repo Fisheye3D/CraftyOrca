@@ -1125,6 +1125,62 @@ TEST_CASE("Selected printer uses its default or saved bed type", "[Preset][Bundl
     }
 }
 
+TEST_CASE("Fitting one extruder with another nozzle takes that nozzle's settings for that extruder only", "[Preset][Bundle]")
+{
+    PresetBundle bundle;
+    const auto   add_printer = [&bundle](const std::string& name, const std::string& variant, std::vector<double> nozzles,
+                                       double retraction, double max_layer, const std::string& inherits = {}) {
+        Preset& printer   = add_inmemory_preset(bundle.printers, name, inherits);
+        printer.is_system = inherits.empty();
+        printer.config.option<ConfigOptionString>("printer_model")->value             = "Two Heads";
+        printer.config.option<ConfigOptionString>("printer_variant")->value           = variant;
+        printer.config.option<ConfigOptionFloats>("nozzle_diameter")->values          = std::move(nozzles);
+        printer.config.option<ConfigOptionFloats>("retraction_length")->values        = {retraction, retraction};
+        printer.config.option<ConfigOptionFloats>("max_layer_height")->values         = {max_layer, max_layer};
+        printer.config.option<ConfigOptionFloats>("retraction_speed")->values         = {60., 60.};
+    };
+    add_printer("Two Heads 0.4 nozzle", "0.4", {0.4, 0.4}, 0.75, 0.3);
+    add_printer("Two Heads 0.8 nozzle", "0.8", {0.8, 0.8}, 2., 0.56);
+
+    const auto check = [](const DynamicPrintConfig& config, const char* key, double left, double right) {
+        INFO(key);
+        const std::vector<double>& values = config.option<ConfigOptionFloats>(key)->values;
+        REQUIRE(values.size() == 2);
+        CHECK_THAT(values[0], Catch::Matchers::WithinAbs(left, 1e-9));
+        CHECK_THAT(values[1], Catch::Matchers::WithinAbs(right, 1e-9));
+    };
+
+    SECTION("a head takes the settings that follow the nozzle size and keeps the others") {
+        REQUIRE(bundle.printers.select_preset_by_name("Two Heads 0.4 nozzle", true));
+        DynamicPrintConfig config = bundle.printers.get_edited_preset().config;
+        config.option<ConfigOptionFloats>("retraction_speed")->values = {40., 40.};
+        REQUIRE(bundle.set_extruder_nozzle(config, 1, "0.8"));
+        check(config, "nozzle_diameter", 0.4, 0.8);
+        check(config, "retraction_length", 0.75, 2.);
+        check(config, "max_layer_height", 0.3, 0.56);
+        check(config, "retraction_speed", 40., 40.);
+
+        REQUIRE(bundle.set_extruder_nozzle(config, 1, "0.4"));
+        check(config, "nozzle_diameter", 0.4, 0.4);
+        check(config, "retraction_length", 0.75, 0.75);
+        check(config, "max_layer_height", 0.3, 0.3);
+    }
+    SECTION("a user preset saved with two sizes can be given one size again") {
+        add_printer("Mine", "0.4", {0.4, 0.8}, 0.75, 0.3, "Two Heads 0.4 nozzle");
+        REQUIRE(bundle.printers.select_preset_by_name("Mine", true));
+        DynamicPrintConfig config = bundle.printers.get_edited_preset().config;
+        REQUIRE(bundle.set_extruder_nozzle(config, 1, "0.4"));
+        check(config, "nozzle_diameter", 0.4, 0.4);
+    }
+    SECTION("a nozzle no preset has changes nothing") {
+        REQUIRE(bundle.printers.select_preset_by_name("Two Heads 0.4 nozzle", true));
+        DynamicPrintConfig config = bundle.printers.get_edited_preset().config;
+        CHECK_FALSE(bundle.set_extruder_nozzle(config, 1, "0.6"));
+        CHECK_FALSE(bundle.set_extruder_nozzle(config, 2, "0.8"));
+        CHECK(config == bundle.printers.get_edited_preset().config);
+    }
+}
+
 TEST_CASE("Picking a nozzle variant switches a user printer preset to a preset of that variant", "[Preset][Bundle][Regression]")
 {
     // A user preset read from disk has its name for an alias, one saved in this session has none.

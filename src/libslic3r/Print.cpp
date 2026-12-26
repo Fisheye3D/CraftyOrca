@@ -2478,6 +2478,29 @@ StringObjectException Print::validate(std::vector<StringObjectException> *warnin
                 err.object = m_objects.front();
                 return err;
             }
+
+            // Every copying or mirroring head follows the paths sliced for the primary's nozzle, so a head
+            // with another nozzle would print them with the wrong line width.
+            const auto nozzle_of_head = [this](int head) {
+                const std::vector<int> &map  = m_config.physical_extruder_map.values;
+                const size_t            slot = size_t(std::find(map.begin(), map.end(), head) - map.begin());
+                return slot < m_config.nozzle_diameter.size() ? m_config.nozzle_diameter.values[slot] : 0.;
+            };
+            const double primary_nozzle = routing.primary_phys < 0 ? 0. : nozzle_of_head(routing.primary_phys);
+            for (const auto &[head, role] : routing.tools) {
+                const double nozzle = nozzle_of_head(head);
+                if ((role != ImexRole::Copy && role != ImexRole::Mirror) || primary_nozzle <= 0. || nozzle <= 0. ||
+                    std::abs(nozzle - primary_nozzle) < EPSILON)
+                    continue;
+                StringObjectException err;
+                err.string = Slic3r::format(
+                    // TRN %1% is the IDEX/IQEX mode name, %2% and %3% are tool numbers.
+                    L("IDEX/IQEX mode \"%1%\" prints the same part with T%2% and T%3%, but their nozzles have different sizes. "
+                      "Fit both with the same nozzle size, or switch this plate to Normal mode."),
+                    parallel_mode, routing.primary_phys + 1, head + 1);
+                err.opt_key = "nozzle_diameter";
+                return err;
+            }
         }
     }
 

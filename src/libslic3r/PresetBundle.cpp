@@ -5726,6 +5726,65 @@ Preset *PresetBundle::get_printer_preset_of_variant(const std::string &printer_v
     return candidates.begin()->second;
 }
 
+// Whether a per-extruder option holds a value for `extruder` in both configs.
+static bool have_extruder_value(const ConfigOption *a, const ConfigOption *b, size_t extruder)
+{
+    return a != nullptr && b != nullptr && a->is_vector() && b->is_vector() &&
+           static_cast<const ConfigOptionVectorBase *>(a)->size() > extruder &&
+           static_cast<const ConfigOptionVectorBase *>(b)->size() > extruder;
+}
+
+std::vector<std::string> PresetBundle::nozzle_size_options() const
+{
+    // The presets that define the variants: the printer's system presets, or the ones a custom printer is made of.
+    const std::string          &model = printers.get_selected_preset().config.opt_string("printer_model");
+    std::vector<const Preset *> variants;
+    for (const Preset &preset : printers.m_presets)
+        if (!model.empty() && preset.config.opt_string("printer_model") == model && printers.get_preset_base(preset) == &preset)
+            variants.push_back(&preset);
+
+    std::vector<std::string> options{"nozzle_diameter"};
+    std::set<std::string>    keys(printer_extruder_options);
+    keys.insert(printer_options_with_variant_1.begin(), printer_options_with_variant_1.end());
+    keys.erase("nozzle_diameter");
+    keys.erase("printer_extruder_id");
+    keys.erase("printer_extruder_variant");
+    for (const std::string &key : keys)
+        if (std::any_of(variants.begin(), variants.end(), [&key, &variants](const Preset *preset) {
+                const ConfigOption *first = variants.front()->config.option(key);
+                const ConfigOption *other = preset->config.option(key);
+                return first != nullptr && other != nullptr && *first != *other;
+            }))
+            options.push_back(key);
+    return options;
+}
+
+bool PresetBundle::set_extruder_nozzle(DynamicPrintConfig &config, size_t extruder, const std::string &printer_variant)
+{
+    const double diameter   = string_to_double_decimal_point(printer_variant);
+    const auto   has_nozzle = [diameter, extruder](const Preset &preset) {
+        const auto *nozzles = preset.config.option<ConfigOptionFloats>("nozzle_diameter");
+        return nozzles != nullptr && nozzles->size() > extruder && std::abs(nozzles->values[extruder] - diameter) < EPSILON;
+    };
+    // The preset a pick of the variant switches to. A user preset saved with different nozzles can have another nozzle
+    // on this extruder than its variant names, so then the preset that defines the variant.
+    const Preset *source = get_printer_preset_of_variant(printer_variant);
+    if (source == nullptr || !has_nozzle(*source)) {
+        const std::string &model = printers.get_selected_preset().config.opt_string("printer_model");
+        const auto it = std::find_if(printers.m_presets.begin(), printers.m_presets.end(), [&](const Preset &preset) {
+            return preset.config.opt_string("printer_model") == model && preset.config.opt_string("printer_variant") == printer_variant &&
+                   printers.get_preset_base(preset) == &preset && has_nozzle(preset);
+        });
+        source = it == printers.m_presets.end() ? nullptr : &*it;
+    }
+    if (source == nullptr || !have_extruder_value(config.option("nozzle_diameter"), source->config.option("nozzle_diameter"), extruder))
+        return false;
+    for (const std::string &key : nozzle_size_options())
+        if (ConfigOption *option = config.option(key); have_extruder_value(option, source->config.option(key), extruder))
+            static_cast<ConfigOptionVectorBase *>(option)->set_at(source->config.option(key), extruder, extruder);
+    return true;
+}
+
 void PresetBundle::install_slot_filaments(AppConfig &config)
 {
     // User presets have no vendor, so the filaments section never hides them.

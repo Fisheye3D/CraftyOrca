@@ -9,7 +9,7 @@ PRODUCTVERSION @SLIC3R_VERSION@
    VALUE "CompanyName", "SoftFever"
    VALUE "FileDescription", "OrcaSlicer Update Helper"
    VALUE "FileVersion", "@SLIC3R_BUILD_ID@"
-   VALUE "ProductName", "@SLIC3R_APP_NAME@"
+   VALUE "ProductName", "@SLIC3R_APP_DISPLAY_NAME@"
    VALUE "ProductVersion", "@SLIC3R_BUILD_ID@"
    VALUE "InternalName", "OrcaSlicerUpdater"
    VALUE "LegalCopyright", ""

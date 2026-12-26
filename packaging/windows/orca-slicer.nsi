@@ -65,14 +65,14 @@ Unicode true
 ; ${TrimNewLines}: the uninstaller reads the payload list line by line.
 !include "TextFunc.nsh"
 
-!define APP_NAME     "OrcaSlicer"
+!define APP_NAME     "CraftyOrca"
 !define APP_EXE      "orca-slicer.exe"
 ; current_install_flavour() in GUI_Utils.cpp calls a directory that holds this
 ; file beside the executable a Windows installer install.
 !define UNINST_EXE   "uninstall.exe"
 !define UNINST_KEY   "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_NAME}"
 ; The CPack-era installer recorded its tree only in this key's default value.
-!define LEGACY_KEY   "Software\SoftFever\OrcaSlicer"
+!define LEGACY_KEY   "Software\Fisheye3D\CraftyOrca"
 ; The tree a double-click lands on. A per-user install needs no token, so it is
 ; the default.
 !define PER_USER_DIR  "$LOCALAPPDATA\Programs\${APP_NAME}"
@@ -357,7 +357,7 @@ check_executable_busy_${Tag}:
   ; code is the report.
   SetErrorLevel 2
   MessageBox MB_RETRYCANCEL|MB_ICONSTOP|MB_DEFBUTTON2 \
-    "${Path} could not be opened for writing.$\r$\n$\r$\nIt is probably running, held by another program, or read-only. Close OrcaSlicer, then click Retry, or Cancel to stop. Nothing was changed." \
+    "${Path} could not be opened for writing.$\r$\n$\r$\nIt is probably running, held by another program, or read-only. Close CraftyOrca, then click Retry, or Cancel to stop. Nothing was changed." \
     /SD IDCANCEL IDRETRY check_executable_${Tag}
   Abort
 check_executable_done_${Tag}:
@@ -468,9 +468,9 @@ delete_stale_done_${Tag}:
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayName"         "${APP_NAME}"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayVersion"      "${APP_VERSION}"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayIcon"         "$INSTDIR\${APP_EXE}"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "Publisher"           "SoftFever"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "HelpLink"            "https://github.com/OrcaSlicer/OrcaSlicer"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "URLInfoAbout"        "https://github.com/OrcaSlicer/OrcaSlicer"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "Publisher"           "Fisheye3D"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "HelpLink"            "https://github.com/Fisheye3D/OrcaSlicer"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "URLInfoAbout"        "https://github.com/Fisheye3D/OrcaSlicer"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "InstallLocation"     "$INSTDIR"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "UninstallString"     '"$INSTDIR\${UNINST_EXE}"'
   WriteRegStr   ${Hive} "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\${UNINST_EXE}" /S'
@@ -901,7 +901,7 @@ verify_dir_dots_done:
   !insertmacro TrimRoot $INSTDIR verify_scope
   StrCmp $INSTDIR $StartTree verify_dir_scope_ok
   MessageBox MB_YESNO|MB_ICONEXCLAMATION \
-    "$INSTDIR is outside your own profile, so OrcaSlicer will be installed for all users on this computer. That needs administrator rights, and each update asks for them again. Only install here if administrators control this folder.$\r$\n$\r$\nInstall for all users here?" \
+    "$INSTDIR is outside your own profile, so CraftyOrca will be installed for all users on this computer. That needs administrator rights, and each update asks for them again. Only install here if administrators control this folder.$\r$\n$\r$\nInstall for all users here?" \
     /SD IDYES IDYES verify_dir_scope_ok
   Abort
 verify_dir_scope_ok:
@@ -918,7 +918,7 @@ verify_dir_scan:
   StrCmp $1 ".." verify_dir_next
   FindClose $0
   MessageBox MB_YESNO|MB_ICONEXCLAMATION \
-    "$INSTDIR is not empty, and it holds no OrcaSlicer install. Files and folders there with the same names as OrcaSlicer's are replaced, and removed again when OrcaSlicer is uninstalled.$\r$\n$\r$\nInstall here anyway?" \
+    "$INSTDIR is not empty, and it holds no CraftyOrca install. Files and folders there with the same names as CraftyOrca's are replaced, and removed again when CraftyOrca is uninstalled.$\r$\n$\r$\nInstall here anyway?" \
     /SD IDNO IDYES verify_dir_done
   Abort
 verify_dir_next:
@@ -1056,7 +1056,7 @@ uninstall_old_blocked:
   ; It could not start, so the copy in that tree is untouched.
   SetErrorLevel 2
   MessageBox MB_OK|MB_ICONSTOP \
-    "The existing OrcaSlicer copy in $OldTree could not be started to remove it.$\r$\n$\r$\nClose OrcaSlicer, then run the installer again. Nothing was changed." \
+    "The existing CraftyOrca copy in $OldTree could not be started to remove it.$\r$\n$\r$\nClose CraftyOrca, then run the installer again. Nothing was changed." \
     /SD IDOK
   Abort
 
@@ -1065,7 +1065,7 @@ uninstall_old_failed:
   ; not in the state a "nothing was changed" message describes.
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The existing OrcaSlicer copy in $OldTree could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any OrcaSlicer window, then run the installer again." \
+    "The existing CraftyOrca copy in $OldTree could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any CraftyOrca window, then run the installer again." \
     /SD IDOK
   Abort
 
@@ -1075,13 +1075,13 @@ uninstall_target_blocked:
   StrCmp $OldRemoved "1" 0 uninstall_target_blocked_kept
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $OldTree was already removed, and the copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose OrcaSlicer, then run the installer again. The new version is not installed." \
+    "The previous CraftyOrca copy in $OldTree was already removed, and the copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose CraftyOrca, then run the installer again. The new version is not installed." \
     /SD IDOK
   Abort
 uninstall_target_blocked_kept:
   SetErrorLevel 2
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose OrcaSlicer, then run the installer again. Nothing was changed." \
+    "The previous CraftyOrca copy in $INSTDIR could not be started to remove it.$\r$\n$\r$\nClose CraftyOrca, then run the installer again. Nothing was changed." \
     /SD IDOK
   Abort
 
@@ -1091,13 +1091,13 @@ uninstall_target_failed:
   IfFileExists "$INSTDIR\${APP_EXE}" 0 uninstall_target_partly
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $INSTDIR could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any OrcaSlicer window, then run the installer again." \
+    "The previous CraftyOrca copy in $INSTDIR could not be removed completely, and the new version was not installed.$\r$\n$\r$\nClose any CraftyOrca window, then run the installer again." \
     /SD IDOK
   Abort
 uninstall_target_partly:
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "The previous OrcaSlicer copy in $INSTDIR was partly removed and the new version was not installed. Run the installer again." \
+    "The previous CraftyOrca copy in $INSTDIR was partly removed and the new version was not installed. Run the installer again." \
     /SD IDOK
   Abort
 
@@ -1221,13 +1221,13 @@ install_failed:
   StrCmp $OldRemoved "1" 0 install_failed_kept
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "OrcaSlicer could not be written to $INSTDIR.$\r$\n$\r$\nThe previous version was already removed, so OrcaSlicer is not installed now. Run the installer again." \
+    "CraftyOrca could not be written to $INSTDIR.$\r$\n$\r$\nThe previous version was already removed, so CraftyOrca is not installed now. Run the installer again." \
     /SD IDOK
   Abort
 install_failed_kept:
   SetErrorLevel 3
   MessageBox MB_OK|MB_ICONSTOP \
-    "OrcaSlicer could not be written to $INSTDIR.$\r$\n$\r$\nPart of the new files may be there, but OrcaSlicer is not installed. Run the installer again." \
+    "CraftyOrca could not be written to $INSTDIR.$\r$\n$\r$\nPart of the new files may be there, but CraftyOrca is not installed. Run the installer again." \
     /SD IDOK
   Abort
 
@@ -1243,7 +1243,7 @@ old_stuck:
 old_stuck_kept:
   SetErrorLevel 2
   MessageBox MB_OK|MB_ICONSTOP \
-    "A previous install left files in $INSTDIR\.stage or $INSTDIR\.old that could not be removed.$\r$\n$\r$\nThis run changed nothing. If OrcaSlicer does not start, install it again from the release page." \
+    "A previous install left files in $INSTDIR\.stage or $INSTDIR\.old that could not be removed.$\r$\n$\r$\nThis run changed nothing. If CraftyOrca does not start, install it again from the release page." \
     /SD IDOK
   Abort
 
@@ -1353,7 +1353,7 @@ un_silent_declined:
 un_needs_admin:
   SetErrorLevel 1
   MessageBox MB_OK|MB_ICONSTOP \
-    "Uninstalling the all-users install needs administrator rights.$\r$\n$\r$\nRun uninstall.exe in the OrcaSlicer folder as an administrator." \
+    "Uninstalling the all-users install needs administrator rights.$\r$\n$\r$\nRun uninstall.exe in the CraftyOrca folder as an administrator." \
     /SD IDOK
   Quit
 

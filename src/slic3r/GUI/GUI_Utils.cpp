@@ -408,7 +408,7 @@ std::string update_cache_dir()
     // so it belongs in the OS cache directory rather than in the data directory.
     const wxString          base = wxStandardPaths::Get().GetUserDir(wxStandardPaths::Dir_Cache);
     boost::filesystem::path dir(base.ToUTF8().data());
-    dir /= "OrcaSlicer";
+    dir /= SLIC3R_APP_DATA_KEY;
     dir /= "updater";
     return dir.string();
 }

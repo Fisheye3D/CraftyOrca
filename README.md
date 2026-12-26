@@ -1,3 +1,13 @@
+# CraftyOrca
+
+An unofficial build of [OrcaSlicer](https://github.com/OrcaSlicer/OrcaSlicer) for Craftbot Flow printers: Flow, Flow XL, Flow IDEX and Flow IDEX XL. It adds the Craftbot G-code flavor, printer, filament and process profiles with parallel, mirror and backup modes, and sending prints over the network.
+
+It keeps its settings apart from a regular OrcaSlicer, so both can be installed. It is not affiliated with OrcaSlicer or Craftbot. Report problems with this build here, not to the OrcaSlicer project.
+
+The profiles build on [Skoma93's OrcaSlicer fork for Craftbot](https://github.com/Skoma93/OrcaSlicer). Licensed under AGPL-3.0, like OrcaSlicer. The original README follows.
+
+---
+
 <div align="center">
 
 <picture>

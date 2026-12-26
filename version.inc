@@ -3,6 +3,9 @@
 
 set(SLIC3R_APP_NAME "OrcaSlicer")
 set(SLIC3R_APP_KEY "OrcaSlicer")
+# What users see: window texts, program properties and the installer. SLIC3R_APP_NAME and
+# SLIC3R_APP_KEY stay "OrcaSlicer", because project files, G-code and translations are recognized by them.
+set(SLIC3R_APP_DISPLAY_NAME "CraftyOrca")
 
 if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")

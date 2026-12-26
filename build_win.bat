@@ -821,7 +821,7 @@ if "%build_slicer%" == "ON" (
         )
         set "installer_arch=_x64"
         if /I "%arch%" == "ARM64" set "installer_arch=_arm64"
-        set "installer_name=OrcaSlicer_Windows_Installer_V!orca_version!!installer_arch!.exe"
+        set "installer_name=CraftyOrca_Windows_Installer_V!orca_version!!installer_arch!.exe"
         set "installer_out=!build_full!\!installer_name!"
 
         REM Release builds sign the payload, the uninstaller and the installer;
@@ -931,7 +931,7 @@ REM worked out the same way in either run.
         if defined installer_name (
             echo   Installer     !build_full!\!installer_name!
         ) else (
-            echo   Installer     !build_full!\OrcaSlicer_Windows_Installer_*.exe
+            echo   Installer     !build_full!\CraftyOrca_Windows_Installer_*.exe
         )
     )
 

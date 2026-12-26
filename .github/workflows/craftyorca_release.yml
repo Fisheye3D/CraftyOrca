@@ -22,6 +22,10 @@ on:
         type: choice
         options: [both, arm64, x86_64, none]
         default: both
+      attempt:
+        description: 'Filled in by automatic Mac retries'
+        type: number
+        default: 1
       linux:
         description: 'Linux (x86_64 and ARM64)'
         type: boolean
@@ -276,6 +280,36 @@ jobs:
           path: out/*
           if-no-files-found: error
           retention-days: 14
+
+  # GitHub drops a Mac job that finds no free machine within 15 minutes. Start such a job again in a
+  # run of its own, so it does not hold up the other platforms.
+  retry_macos:
+    name: 'macOS: retry when no machine was free'
+    needs: macos
+    if: ${{ !cancelled() && contains(fromJSON('["failure", "cancelled"]'), needs.macos.result) }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ATTEMPT: ${{ inputs.attempt || 1 }}
+    steps:
+      - name: Start the dropped builds again
+        run: |
+          if [ "$ATTEMPT" -ge 12 ]; then
+            echo "::error::No Mac machine was free in $ATTEMPT attempts."
+            exit 1
+          fi
+          # A job that never got a machine ran no steps. One that failed while building is left alone.
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --jq '.jobs[]
+            | select((.name | startswith("macOS: ")) and .conclusion == "cancelled" and ((.steps // []) | length) == 0)
+            | .name | ltrimstr("macOS: ")' > dropped.txt
+          while IFS= read -r arch; do
+            echo "Starting $arch again"
+            gh workflow run craftyorca_release.yml --ref "$GITHUB_REF_NAME" -f tag="$TAG" \
+              -f windows=false -f linux=false -f macos="$arch" -f attempt="$((ATTEMPT + 1))"
+          done < dropped.txt
 
   # Publishes whatever was built, so one failed platform does not hold back the others.
   publish:

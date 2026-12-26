@@ -18,9 +18,10 @@ on:
         type: boolean
         default: true
       macos:
-        description: 'macOS (Apple silicon and Intel)'
-        type: boolean
-        default: true
+        description: 'macOS'
+        type: choice
+        options: [both, arm64, x86_64, none]
+        default: both
       linux:
         description: 'Linux (x86_64 and ARM64)'
         type: boolean
@@ -199,14 +200,12 @@ jobs:
 
   macos:
     name: 'macOS: ${{ matrix.arch }}'
-    if: ${{ github.event_name == 'push' || inputs.macos }}
+    if: ${{ github.event_name == 'push' || inputs.macos != 'none' }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { arch: arm64, os: macos-15 }
-          - { arch: x86_64, os: macos-15-intel }
-    runs-on: ${{ matrix.os }}
+        arch: ${{ fromJSON(inputs.macos == 'arm64' && '["arm64"]' || inputs.macos == 'x86_64' && '["x86_64"]' || '["arm64", "x86_64"]') }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
     env:
       DEPLOYMENT_TARGET: '10.15'
     steps:

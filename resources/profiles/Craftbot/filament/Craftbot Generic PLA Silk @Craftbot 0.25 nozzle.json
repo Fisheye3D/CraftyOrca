@@ -1,0 +1,18 @@
+{
+	"type": "filament",
+	"name": "Craftbot Generic PLA Silk @Craftbot 0.25 nozzle",
+	"renamed_from": "Craftbot Generic PLA Silk 0.25 nozzle",
+	"inherits": "Craftbot Generic PLA Silk @base",
+	"from": "system",
+	"setting_id": "xY1GN8Iztu15T4J8",
+	"instantiation": "true",
+	"filament_max_volumetric_speed": [
+		"3"
+	],
+	"compatible_printers": [
+		"Craftbot Flow 0.25 nozzle",
+		"Craftbot Flow XL 0.25 nozzle",
+		"Craftbot Flow IDEX 0.25 nozzle",
+		"Craftbot Flow IDEX XL 0.25 nozzle"
+	]
+}

@@ -1,0 +1,15 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic TPU @Craftbot Flow IDEX XL 0.25 nozzle",
+	"renamed_from": "Craftbot TPU basic @Craftbot Flow IDEX XL 0.25 nozzle",
+	"inherits": "Craftbot Basic TPU @base",
+	"from": "system",
+	"setting_id": "Tv2MmtYyfMjkirvM",
+	"instantiation": "true",
+	"filament_max_volumetric_speed": [
+		"3"
+	],
+	"compatible_printers": [
+		"Craftbot Flow IDEX XL 0.25 nozzle"
+	]
+}

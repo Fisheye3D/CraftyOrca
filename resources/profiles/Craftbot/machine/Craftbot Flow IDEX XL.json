@@ -1,0 +1,10 @@
+{
+	"type": "machine_model",
+	"name": "Craftbot Flow IDEX XL",
+	"nozzle_diameter": "0.25;0.4;0.6;0.8",
+	"bed_model": "Craftbot_Flow_IDEX_build_plate.stl",
+	"family": "Craftbot Flow",
+	"machine_tech": "FFF",
+	"model_id": "craftbot-craftbot-flow-idex-xl",
+	"default_materials": "Craftbot Generic PLA;Craftbot Generic PLA+;Craftbot Generic PLA Silk;Craftbot Generic TPU;Craftbot Generic PETG;Craftbot Generic PLA @Craftbot 0.25 nozzle;Craftbot Generic PLA+ @Craftbot 0.25 nozzle;Craftbot Generic PLA Silk @Craftbot 0.25 nozzle;Craftbot Generic PETG @Craftbot 0.25 nozzle;Craftbot Basic PLA @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PLA Silk @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PETG @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PETG-CF @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic ABS @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic ASA @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PA @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PA-CF @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PC @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic PVA @Craftbot Flow IDEX XL 0.4 nozzle;Craftbot Basic TPU @Craftbot Flow IDEX XL 0.4 nozzle"
+}

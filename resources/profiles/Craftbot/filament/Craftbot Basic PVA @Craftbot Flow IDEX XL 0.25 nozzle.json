@@ -1,0 +1,33 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic PVA @Craftbot Flow IDEX XL 0.25 nozzle",
+	"renamed_from": "Craftbot PVA Basic @Craftbot Flow IDEX XL 0.25 nozzle",
+	"inherits": "Craftbot Basic PVA @base",
+	"from": "system",
+	"setting_id": "36So7UFo2XmVlocu",
+	"instantiation": "true",
+	"fan_max_speed": [
+		"100"
+	],
+	"fan_min_speed": [
+		"100"
+	],
+	"filament_max_volumetric_speed": [
+		"3"
+	],
+	"hot_plate_temp": [
+		"55"
+	],
+	"hot_plate_temp_initial_layer": [
+		"55"
+	],
+	"nozzle_temperature": [
+		"240"
+	],
+	"nozzle_temperature_initial_layer": [
+		"240"
+	],
+	"compatible_printers": [
+		"Craftbot Flow IDEX XL 0.25 nozzle"
+	]
+}

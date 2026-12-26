@@ -1,0 +1,18 @@
+{
+	"type": "filament",
+	"name": "Craftbot Generic ABS @Craftbot 0.25 nozzle",
+	"renamed_from": "Craftbot Generic ABS 0.25 nozzle",
+	"inherits": "Craftbot Generic ABS @base",
+	"from": "system",
+	"setting_id": "xxVMpGM0u4p9fmXt",
+	"instantiation": "true",
+	"filament_max_volumetric_speed": [
+		"3"
+	],
+	"compatible_printers": [
+		"Craftbot Flow 0.25 nozzle",
+		"Craftbot Flow XL 0.25 nozzle",
+		"Craftbot Flow IDEX 0.25 nozzle",
+		"Craftbot Flow IDEX XL 0.25 nozzle"
+	]
+}

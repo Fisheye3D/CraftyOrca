@@ -1,0 +1,42 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic ASA @Craftbot Flow IDEX XL 0.25 nozzle",
+	"renamed_from": "Craftbot ASA Basic @Craftbot Flow IDEX XL 0.25 nozzle",
+	"inherits": "Craftbot Basic ASA @base",
+	"from": "system",
+	"setting_id": "RnzRUqDOTwGdw7nX",
+	"instantiation": "true",
+	"fan_cooling_layer_time": [
+		"35"
+	],
+	"fan_max_speed": [
+		"80"
+	],
+	"fan_min_speed": [
+		"10"
+	],
+	"filament_flow_ratio": [
+		"0.926"
+	],
+	"filament_max_volumetric_speed": [
+		"3"
+	],
+	"full_fan_speed_layer": [
+		"0"
+	],
+	"hot_plate_temp_initial_layer": [
+		"105"
+	],
+	"nozzle_temperature": [
+		"260"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260"
+	],
+	"support_material_interface_fan_speed": [
+		"-1"
+	],
+	"compatible_printers": [
+		"Craftbot Flow IDEX XL 0.25 nozzle"
+	]
+}

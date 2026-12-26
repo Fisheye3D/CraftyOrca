@@ -1,0 +1,20 @@
+{
+	"type": "process",
+	"name": "0.20mm Soluble Support @CraftbotFlowIDEX",
+	"inherits": "0.20mm Dual Material @CraftbotFlowIDEX",
+	"from": "system",
+	"setting_id": "9h4jUSg281lTNDM2",
+	"instantiation": "true",
+	"support_interface_filament": "2",
+	"support_top_z_distance": "0",
+	"support_bottom_z_distance": "0",
+	"support_interface_spacing": "0",
+	"support_interface_top_layers": "3",
+	"support_interface_bottom_layers": "3",
+	"support_ironing": "0",
+	"independent_support_layer_height": "0",
+	"compatible_printers": [
+		"Craftbot Flow IDEX 0.4 nozzle",
+		"Craftbot Flow IDEX XL 0.4 nozzle"
+	]
+}

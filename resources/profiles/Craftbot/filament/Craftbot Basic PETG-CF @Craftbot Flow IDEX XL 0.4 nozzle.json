@@ -1,0 +1,12 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic PETG-CF @Craftbot Flow IDEX XL 0.4 nozzle",
+	"renamed_from": "Craftbot PETG-CF Basic @Craftbot Flow IDEX XL 0.4 nozzle",
+	"inherits": "Craftbot Basic PETG-CF @base",
+	"from": "system",
+	"setting_id": "VPUanI7N3K2BkeKX",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Craftbot Flow IDEX XL 0.4 nozzle"
+	]
+}

@@ -1,0 +1,12 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic PLA Silk @Craftbot Flow IDEX XL 0.4 nozzle",
+	"renamed_from": "Craftbot PLA-SILK Basic @Craftbot Flow IDEX XL 0.4 nozzle",
+	"inherits": "Craftbot Basic PLA Silk @base",
+	"from": "system",
+	"setting_id": "iBh2YuZPZi7DO7yj",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Craftbot Flow IDEX XL 0.4 nozzle"
+	]
+}

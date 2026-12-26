@@ -1,0 +1,32 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic ABS @base",
+	"inherits": "fdm_filament_abs",
+	"from": "system",
+	"filament_id": "OFc3BqNK",
+	"instantiation": "false",
+	"filament_vendor": [
+		"Craftbot"
+	],
+	"filament_minimal_purge_on_wipe_tower": [
+		"15"
+	],
+	"hot_plate_temp": [
+		"100"
+	],
+	"hot_plate_temp_initial_layer": [
+		"100"
+	],
+	"internal_bridge_fan_speed": [
+		"30"
+	],
+	"nozzle_temperature": [
+		"260"
+	],
+	"nozzle_temperature_initial_layer": [
+		"260"
+	],
+	"reduce_fan_stop_start_freq": [
+		"1"
+	]
+}

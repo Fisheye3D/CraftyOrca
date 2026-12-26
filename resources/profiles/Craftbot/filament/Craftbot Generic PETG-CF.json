@@ -1,0 +1,22 @@
+{
+	"type": "filament",
+	"name": "Craftbot Generic PETG-CF",
+	"inherits": "Craftbot Generic PETG-CF @base",
+	"from": "system",
+	"setting_id": "sPV6mI3YAS2cl0M8",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Craftbot Flow 0.4 nozzle",
+		"Craftbot Flow 0.6 nozzle",
+		"Craftbot Flow 0.8 nozzle",
+		"Craftbot Flow XL 0.4 nozzle",
+		"Craftbot Flow XL 0.6 nozzle",
+		"Craftbot Flow XL 0.8 nozzle",
+		"Craftbot Flow IDEX 0.4 nozzle",
+		"Craftbot Flow IDEX 0.6 nozzle",
+		"Craftbot Flow IDEX 0.8 nozzle",
+		"Craftbot Flow IDEX XL 0.4 nozzle",
+		"Craftbot Flow IDEX XL 0.6 nozzle",
+		"Craftbot Flow IDEX XL 0.8 nozzle"
+	]
+}

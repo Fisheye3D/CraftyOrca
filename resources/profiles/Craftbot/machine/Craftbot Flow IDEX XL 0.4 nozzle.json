@@ -1,0 +1,237 @@
+{
+	"type": "machine",
+	"name": "Craftbot Flow IDEX XL 0.4 nozzle",
+	"inherits": "fdm_craftbotflow_common",
+	"from": "system",
+	"setting_id": "T93Svd73AlnoNBBK",
+	"instantiation": "true",
+	"nozzle_diameter": [
+		"0.4",
+		"0.4"
+	],
+	"max_layer_height": [
+		"0.30",
+		"0.30"
+	],
+	"min_layer_height": [
+		"0.08",
+		"0.08"
+	],
+	"printer_model": "Craftbot Flow IDEX XL",
+	"printer_variant": "0.4",
+	"auxiliary_fan": "0",
+	"default_filament_profile": [
+		"Craftbot Generic PLA"
+	],
+	"default_print_profile": "0.20mm Standard @CraftbotFlow",
+	"extruder_clearance_height_to_lid": "250",
+	"extruder_clearance_height_to_rod": "30",
+	"extruder_clearance_radius": "45",
+	"printer_structure": "i3",
+	"nozzle_type": ["brass", "brass"],
+	"retraction_length": [
+		"0.75",
+		"0.75"
+	],
+	"printable_area": [
+		"18x18",
+		"443x18",
+		"443x268",
+		"18x268"
+	],
+	"bed_exclude_area": [],
+	"extruder_printable_area": [
+		"18x18,395x18,395x268,18x268",
+		"55x18,443x18,443x268,55x268"
+	],
+	"extruder_printable_height": [
+		"500",
+		"500"
+	],
+	"single_extruder_multi_material": "0",
+	"printable_height": "500",
+	"z_hop": [
+		"0.4",
+		"0.4"
+	],
+	"fan_kickstart": "0.5",
+	"is_imex": "1",
+	"imex_tool_layout": "front-left",
+	"imex_gantry_count": "1",
+	"imex_tools_per_gantry": "2",
+	"imex_nozzle_clearance_x": "55.5",
+	"imex_mode_names": [
+		"primary",
+		"parallel",
+		"mirror",
+		"backup"
+	],
+	"imex_mode_active_tools": [
+		"0:P",
+		"0:P,1:C",
+		"0:P,1:M",
+		"0:P"
+	],
+	"imex_mode_gcodes": [
+		"M9006 S0 ; Normal mode",
+		"M9006 S2 X212.5 ; Parallel mode, right head 212.5 mm from the left one",
+		"M9006 S1 ; Mirror mode",
+		"M9006 S5 ; Backup mode"
+	],
+	"deretraction_speed": [
+		"60",
+		"60"
+	],
+	"extruder_offset": [
+		"0x0",
+		"0x0"
+	],
+	"machine_max_acceleration_e": [
+		"4000",
+		"4000",
+		"4000",
+		"4000"
+	],
+	"machine_max_acceleration_extruding": [
+		"4000",
+		"4000",
+		"4000",
+		"4000"
+	],
+	"machine_max_acceleration_x": [
+		"3000",
+		"3000",
+		"3000",
+		"3000"
+	],
+	"machine_max_acceleration_y": [
+		"3000",
+		"3000",
+		"3000",
+		"3000"
+	],
+	"machine_max_acceleration_z": [
+		"600",
+		"600",
+		"600",
+		"600"
+	],
+	"machine_max_acceleration_travel": [
+		"4000",
+		"4000",
+		"4000",
+		"4000"
+	],
+	"machine_max_speed_e": [
+		"50",
+		"50",
+		"50",
+		"50"
+	],
+	"machine_max_speed_x": [
+		"350",
+		"350",
+		"350",
+		"350"
+	],
+	"machine_max_speed_y": [
+		"350",
+		"350",
+		"350",
+		"350"
+	],
+	"machine_max_speed_z": [
+		"30",
+		"30",
+		"30",
+		"30"
+	],
+	"machine_max_jerk_e": [
+		"0",
+		"0",
+		"0",
+		"0"
+	],
+	"machine_max_jerk_x": [
+		"0",
+		"0",
+		"0",
+		"0"
+	],
+	"machine_max_jerk_y": [
+		"0",
+		"0",
+		"0",
+		"0"
+	],
+	"machine_max_jerk_z": [
+		"0",
+		"0",
+		"0",
+		"0"
+	],
+	"retraction_minimum_travel": [
+		"0.5",
+		"0.5"
+	],
+	"retract_before_wipe": [
+		"0%",
+		"0%"
+	],
+	"retract_when_changing_layer": [
+		"1",
+		"1"
+	],
+	"retract_length_toolchange": [
+		"3",
+		"3"
+	],
+	"retract_restart_extra": [
+		"0",
+		"0"
+	],
+	"retract_restart_extra_toolchange": [
+		"0",
+		"0"
+	],
+	"retraction_speed": [
+		"60",
+		"60"
+	],
+	"wipe": [
+		"1",
+		"1"
+	],
+	"wipe_distance": [
+		"1",
+		"1"
+	],
+	"z_hop_types": [
+		"Slope Lift",
+		"Slope Lift"
+	],
+	"travel_slope": [
+		"3",
+		"3"
+	],
+	"retract_lift_above": [
+		"0",
+		"0"
+	],
+	"retract_lift_below": [
+		"0",
+		"0"
+	],
+	"retract_lift_enforce": [
+		"All Surfaces",
+		"All Surfaces"
+	],
+	"retraction_distances_when_cut": [
+		"18",
+		"18"
+	],
+	"long_retractions_when_cut": [
+		"0",
+		"0"
+	]
+}

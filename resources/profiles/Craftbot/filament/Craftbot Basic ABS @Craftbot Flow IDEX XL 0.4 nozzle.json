@@ -1,0 +1,12 @@
+{
+	"type": "filament",
+	"name": "Craftbot Basic ABS @Craftbot Flow IDEX XL 0.4 nozzle",
+	"renamed_from": "Craftbot ABS Basic @Craftbot Flow IDEX XL 0.4 nozzle",
+	"inherits": "Craftbot Basic ABS @base",
+	"from": "system",
+	"setting_id": "MaT6dM7LT3JIrf9M",
+	"instantiation": "true",
+	"compatible_printers": [
+		"Craftbot Flow IDEX XL 0.4 nozzle"
+	]
+}

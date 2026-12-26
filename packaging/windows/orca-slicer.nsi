@@ -469,8 +469,8 @@ delete_stale_done_${Tag}:
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayVersion"      "${APP_VERSION}"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "DisplayIcon"         "$INSTDIR\${APP_EXE}"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "Publisher"           "Fisheye3D"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "HelpLink"            "https://github.com/Fisheye3D/OrcaSlicer"
-  WriteRegStr   ${Hive} "${UNINST_KEY}" "URLInfoAbout"        "https://github.com/Fisheye3D/OrcaSlicer"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "HelpLink"            "https://github.com/Fisheye3D/CraftyOrca"
+  WriteRegStr   ${Hive} "${UNINST_KEY}" "URLInfoAbout"        "https://github.com/Fisheye3D/CraftyOrca"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "InstallLocation"     "$INSTDIR"
   WriteRegStr   ${Hive} "${UNINST_KEY}" "UninstallString"     '"$INSTDIR\${UNINST_EXE}"'
   WriteRegStr   ${Hive} "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\${UNINST_EXE}" /S'

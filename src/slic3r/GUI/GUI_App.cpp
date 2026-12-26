@@ -6709,7 +6709,7 @@ void GUI_App::check_new_version_sf(int by_user)
     // Without an update server, a check the user asks for opens the page the releases are on.
     if (app_config->version_check_url().empty()) {
         if (by_user != 0)
-            wxLaunchDefaultBrowser("https://github.com/Fisheye3D/OrcaSlicer/releases");
+            wxLaunchDefaultBrowser("https://github.com/Fisheye3D/CraftyOrca/releases");
         return;
     }
 

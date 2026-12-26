@@ -6,7 +6,7 @@
 
 **OrcaSlicer for Craftbot Flow printers, with parallel and mirror printing built in.**
 
-[Download](https://github.com/Fisheye3D/OrcaSlicer/releases) · [Report a problem](https://github.com/Fisheye3D/OrcaSlicer/issues) · [What's different](#whats-different-from-orcaslicer)
+[Download](https://github.com/Fisheye3D/CraftyOrca/releases) · [Report a problem](https://github.com/Fisheye3D/CraftyOrca/issues) · [What's different](#whats-different-from-orcaslicer)
 
 </div>
 
@@ -49,7 +49,7 @@ Everything else is OrcaSlicer. Its [wiki](https://www.orcaslicer.com/wiki) cover
 
 ## Install
 
-Get the latest build from the [releases page](https://github.com/Fisheye3D/OrcaSlicer/releases). Each release lists the files it has and how to open them on your system. The builds aren't signed with a paid developer certificate, so your computer may show a warning the first time.
+Get the latest build from the [releases page](https://github.com/Fisheye3D/CraftyOrca/releases). Each release lists the files it has and how to open them on your system. The builds aren't signed with a paid developer certificate, so your computer may show a warning the first time.
 
 To bring over your own presets, export them from your other slicer and import them here.
 
@@ -79,7 +79,7 @@ You need the same tools as for OrcaSlicer; its [build guide](https://www.orcasli
 
 ## Reporting a problem
 
-Open an [issue here](https://github.com/Fisheye3D/OrcaSlicer/issues), not with the OrcaSlicer project. Include your printer model, the CraftyOrca version, and the project file or G-code.
+Open an [issue here](https://github.com/Fisheye3D/CraftyOrca/issues), not with the OrcaSlicer project. Include your printer model, the CraftyOrca version, and the project file or G-code.
 
 ## Credits and license
 

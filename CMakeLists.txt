@@ -1417,7 +1417,7 @@ if (WIN32)
     endif ()
 endif ()
 set (CPACK_PACKAGE_DESCRIPTION_SUMMARY "CraftyOrca is OrcaSlicer with support for Craftbot Flow printers")
-set (CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Fisheye3D/OrcaSlicer")
+set (CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Fisheye3D/CraftyOrca")
 set (CPACK_PACKAGE_INSTALL_DIRECTORY ${CPACK_PACKAGE_NAME})
 set (CPACK_PACKAGE_CHECKSUM SHA256)
 # Name of the Apps & features entry the installer writes.

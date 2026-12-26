@@ -286,10 +286,12 @@ jobs:
   retry_macos:
     name: 'macOS: retry when no machine was free'
     needs: macos
-    if: ${{ !cancelled() && contains(fromJSON('["failure", "cancelled"]'), needs.macos.result) }}
+    # always(), because GitHub counts a dropped job as cancelled and !cancelled() would skip this.
+    if: ${{ always() && !contains(fromJSON('["success", "skipped"]'), needs.macos.result) }}
     runs-on: ubuntu-latest
     permissions:
       actions: write
+      checks: read
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
@@ -301,29 +303,47 @@ jobs:
             echo "::error::No Mac machine was free in $ATTEMPT attempts."
             exit 1
           fi
-          # A job that never got a machine ran no steps. One that failed while building is left alone.
+          # Only a job that GitHub dropped says this. One that failed, or that a person cancelled, is
+          # left alone.
           gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" --paginate --jq '.jobs[]
-            | select((.name | startswith("macOS: ")) and .conclusion == "cancelled" and ((.steps // []) | length) == 0)
-            | .name | ltrimstr("macOS: ")' > dropped.txt
-          while IFS= read -r arch; do
+            | select((.name | startswith("macOS: ")) and .conclusion == "cancelled")
+            | [.id, (.name | ltrimstr("macOS: "))] | @tsv' > cancelled.txt
+          while IFS=$'\t' read -r id arch; do
+            notes=$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')
+            [[ "$notes" == *"not acquired by Runner"* ]] || continue
             echo "Starting $arch again"
             gh workflow run craftyorca_release.yml --ref "$GITHUB_REF_NAME" -f tag="$TAG" \
               -f windows=false -f linux=false -f macos="$arch" -f attempt="$((ATTEMPT + 1))"
-          done < dropped.txt
+          done < cancelled.txt
 
   # Publishes whatever was built, so one failed platform does not hold back the others.
   publish:
     name: Publish pre-release
     needs: [installer, linux, macos]
-    if: ${{ !cancelled() && contains(needs.*.result, 'success') }}
+    # always(), so a Mac job that GitHub dropped does not hold back the rest either.
+    if: ${{ always() && contains(needs.*.result, 'success') }}
     runs-on: ubuntu-latest
     permissions:
+      actions: read
+      checks: read
       contents: write
     # One at a time: runs for the same tag share a release.
     concurrency:
       group: craftyorca-release
       cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
+      - name: Stop if a person cancelled the run
+        run: |
+          gh api "repos/$GH_REPO/actions/runs/$GITHUB_RUN_ID/jobs" --paginate \
+            --jq '.jobs[] | select(.conclusion == "cancelled") | .id' > cancelled.txt
+          while IFS= read -r id; do
+            notes=$(gh api "repos/$GH_REPO/check-runs/$id/annotations" --jq '.[].message')
+            [[ "$notes" == *"not acquired by Runner"* ]] || { echo "::error::Job $id was cancelled, so nothing is published."; exit 1; }
+          done < cancelled.txt
+
       - uses: actions/checkout@v7
         with:
           sparse-checkout: packaging/craftyorca
@@ -335,9 +355,6 @@ jobs:
           path: out
 
       - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
         run: |
           notes=packaging/craftyorca/release-notes.md
           if gh release view "$TAG" > /dev/null 2>&1; then

@@ -355,7 +355,8 @@ static t_config_enum_values s_keys_map_PrintHostType {
     { "simplyprint",    htSimplyPrint },
     { "elegoolink",     htElegooLink },
     { "3dprinteros",    ht3DPrinterOS },
-    { "moonraker",      htMoonraker }
+    { "moonraker",      htMoonraker },
+    { "craftbotflow",   htCraftbotFlow }
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(PrintHostType)
 
@@ -378,7 +379,8 @@ static t_config_enum_values s_keys_map_GCodeFlavor {
     { "smoothie",       gcfSmoothie },
     { "mach3",          gcfMach3 },
     { "machinekit",     gcfMachinekit },
-    { "no-extrusion",   gcfNoExtrusion }
+    { "no-extrusion",   gcfNoExtrusion },
+    { "craftbotflow",   gcfCraftbotFlow }
 };
 CONFIG_OPTION_ENUM_DEFINE_STATIC_MAPS(GCodeFlavor)
 
@@ -5714,6 +5716,7 @@ void PrintConfigDef::init_fff_params()
     def->enum_values.push_back("reprapfirmware");
     def->enum_values.push_back("repetier");
     def->enum_values.push_back("marlin2");
+    def->enum_values.push_back("craftbotflow");
     //def->enum_values.push_back("reprap");
     //def->enum_values.push_back("teacup");
     //def->enum_values.push_back("makerware");
@@ -5727,6 +5730,7 @@ void PrintConfigDef::init_fff_params()
     def->enum_labels.push_back("RepRapFirmware");
     def->enum_labels.push_back("Repetier");
     def->enum_labels.push_back("Marlin 2");
+    def->enum_labels.push_back("CraftBot Flow");
     //def->enum_labels.push_back("RepRap/Sprinter");
     //def->enum_labels.push_back("Teacup");
     //def->enum_labels.push_back("MakerWare (MakerBot)");
@@ -6856,6 +6860,7 @@ void PrintConfigDef::init_fff_params()
     def->enum_values.push_back("elegoolink");
     def->enum_values.push_back("3dprinteros");
     def->enum_values.push_back("moonraker");
+    def->enum_values.push_back("craftbotflow");
     def->enum_labels.push_back("PrusaLink");
     def->enum_labels.push_back("PrusaConnect");
     def->enum_labels.push_back("Octo/Klipper");
@@ -6873,6 +6878,7 @@ void PrintConfigDef::init_fff_params()
     def->enum_labels.push_back("Elegoo Link");
     def->enum_labels.push_back("3DPrinterOS");
     def->enum_labels.push_back("Moonraker (Klipper)");
+    def->enum_labels.push_back("CraftBot Flow");
     def->mode = comAdvanced;
     def->cli = ConfigOptionDef::nocli;
     def->set_default_value(new ConfigOptionEnum<PrintHostType>(htOctoPrint));
@@ -11314,6 +11320,15 @@ void PrintConfigDef::handle_legacy(t_config_option_key &opt_key, std::string &va
         else if (opt_key == "imex_carriage_width_y")
             opt_key = "imex_nozzle_clearance_y";
     }
+    // Orca: CraftBot's OrcaSlicer fork had its own IDEX mode before IMEX existed. Its mode names are
+    // the ones the Craftbot profiles use here, except that single-carriage printing was "normal".
+    else if (opt_key == "is_idex_printer") {
+        opt_key = "is_imex";
+    } else if (opt_key == "idex_print_mode") {
+        opt_key = "imex_parallel_mode";
+        if (value == "normal")
+            value = "primary";
+    }
 
     // Ignore the following obsolete configuration keys:
     static std::set<std::string> ignore = {
@@ -11328,6 +11343,7 @@ void PrintConfigDef::handle_legacy(t_config_option_key &opt_key, std::string &va
         "support_transition_line_width", "support_transition_speed", "bed_temperature", "bed_temperature_initial_layer",
         "can_switch_nozzle_type", "can_add_auxiliary_fan", "extra_flush_volume", "spaghetti_detector", "adaptive_layer_height",
         "z_hop_type", "z_lift_type", "bed_temperature_difference","long_retraction_when_cut",
+        "bed_exclude_area_mirror_mode", "bed_exclude_area_parallel_mode", // CraftBot fork, replaced by the IMEX zones
         "retraction_distance_when_cut",
         "internal_bridge_support_thickness", "top_area_threshold", "reduce_wall_solid_infill","filament_load_time","filament_unload_time",
         "smooth_coefficient", "overhang_totally_speed", "silent_mode",

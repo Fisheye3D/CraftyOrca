@@ -97,6 +97,8 @@ Vec3d GCodeWriter::apply_axis_remap(const Vec3d &pos) const
     return m_kinematics->to_machine(pos);
 }
 
+bool GCodeFormatter::emit_leading_zeros = false;
+
 bool GCodeWriter::supports_separate_travel_acceleration(GCodeFlavor flavor)
 {
     return (flavor == gcfRepetier || flavor == gcfMarlinFirmware ||  flavor == gcfRepRapFirmware);
@@ -105,6 +107,7 @@ bool GCodeWriter::supports_separate_travel_acceleration(GCodeFlavor flavor)
 void GCodeWriter::apply_print_config(const PrintConfig &print_config)
 {
     this->config.apply(print_config, true);
+    GCodeFormatter::emit_leading_zeros = print_config.gcode_flavor.value == gcfCraftbotFlow;
 
     // Some machine limits are stride-2 (normal, silent) pairs, here we extract the value that will be used,
     // which is always normal mode at the moment
@@ -449,6 +452,12 @@ std::string GCodeWriter::set_acceleration_internal(Acceleration type, unsigned i
         gcode += value;
         gcode += " Y";
         gcode += value;
+    } else if (FLAVOR_IS(gcfCraftbotFlow)) {
+        // The firmware has no M204. M1203 takes the acceleration (A) and deceleration (D).
+        gcode += "M1203 A";
+        gcode += value;
+        gcode += " D";
+        gcode += value;
     } else if (FLAVOR_IS(gcfRepRapFirmware) || FLAVOR_IS(gcfMarlinFirmware)) {
         gcode += separate_travel ? "M204 T" : "M204 P";
         gcode += value;
@@ -598,6 +607,10 @@ std::string GCodeWriter::set_junction_deviation(double junction_deviation){
 
 std::string GCodeWriter::set_pressure_advance(double pa, int tool) const
 {
+    // CraftBot Flow firmware has no pressure advance command.
+    if (FLAVOR_IS(gcfCraftbotFlow))
+        return {};
+
     std::ostringstream gcode;
     if (pa < 0)
         return gcode.str();
@@ -1721,6 +1734,14 @@ void GCodeFormatter::emit_axis(const char axis, const double v, size_t digits) {
 
         memset(this->ptr_err.ptr - writen_digits, '0', remaining_digits);
         this->ptr_err.ptr += remaining_digits;
+    }
+
+    if (emit_leading_zeros && writen_digits <= digits) {
+        // No digit is left of the decimal point: insert a zero there.
+        char *first_digit = this->ptr_err.ptr - digits;
+        memmove(first_digit + 1, first_digit, digits);
+        *first_digit = '0';
+        ++ this->ptr_err.ptr;
     }
 
     // Move all newly inserted chars by one to allocate space for a decimal point.

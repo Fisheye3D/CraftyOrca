@@ -1788,6 +1788,22 @@ TEST_CASE("silent_mode is no longer saved and is dropped on load", "[Config]") {
     CHECK(ctxt.unrecogized_keys == std::vector<std::string>{"silent_mode"});
 }
 
+TEST_CASE("handle_legacy migrates the IDEX keys of the CraftBot fork", "[Config]") {
+    const auto [fork_mode, mode] = GENERATE(table<std::string, std::string>({
+        { "normal", "primary" }, { "parallel", "parallel" }, { "mirror", "mirror" }, { "backup", "backup" },
+    }));
+
+    DynamicPrintConfig         config;
+    ConfigSubstitutionContext  ctxt(ForwardCompatibilitySubstitutionRule::Enable);
+    config.set_deserialize("is_idex_printer", "1", ctxt);
+    config.set_deserialize("idex_print_mode", fork_mode, ctxt);
+    config.set_deserialize("bed_exclude_area_mirror_mode", "175x18,443x18,443x268,175x268", ctxt);
+
+    CHECK(config.opt_bool("is_imex"));
+    CHECK(config.opt_string("imex_parallel_mode") == mode);
+    CHECK(config.keys().size() == 2);
+}
+
 TEST_CASE("handle_legacy migrates every IDEX/IQEX key testers already have", "[Config]") {
     // Three eras of saved profiles: the feature shipped as iXex (is_ixex + ixex_*), the clearance
     // pair was renamed to say what it measures, then the whole prefix became imex_. Driven from the

@@ -1819,6 +1819,9 @@ inline constexpr float DEFAULT_FILAMENT_DENSITY = 1.245f;
         // Set default acceleration
         void process_M204(const GCodeReader::GCodeLine& line);
 
+        // CraftBot Flow: Set XY acceleration
+        void process_M1203(const GCodeReader::GCodeLine& line);
+
         // Advanced settings
         void process_M205(const GCodeReader::GCodeLine& line);
 

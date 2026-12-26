@@ -2938,6 +2938,7 @@ void GCodeProcessor::register_commands()
         {"M402", [this](const GCodeReader::GCodeLine& line) { process_M402(line); }}, // Repetier: Go to stored position
         {"M566", [this](const GCodeReader::GCodeLine& line) { process_M566(line); }}, // Set allowable instantaneous speed change
         {"M702", [this](const GCodeReader::GCodeLine& line) { process_M702(line); }}, // Unload the current filament into the MK3 MMU2 unit at the end of print.
+        {"M1203", [this](const GCodeReader::GCodeLine& line) { process_M1203(line); }}, // CraftBot Flow: Set XY acceleration
         {"M1020", [this](const GCodeReader::GCodeLine& line) { process_M1020(line); }}, // Select Tool
 
 // ORCA: Add Pressure Advance visualization support
@@ -3280,9 +3281,10 @@ void GCodeProcessor::apply_config(const PrintConfig& config)
         m_result.filament_costs[i]      = static_cast<float>(config.filament_cost.get_at(i));
     }
 
-    if (m_flavor == gcfMarlinLegacy || m_flavor == gcfMarlinFirmware || m_flavor == gcfKlipper || m_flavor == gcfRepRapFirmware) {
+    if (m_flavor == gcfMarlinLegacy || m_flavor == gcfMarlinFirmware || m_flavor == gcfKlipper || m_flavor == gcfRepRapFirmware ||
+        m_flavor == gcfCraftbotFlow) {
         m_time_processor.machine_limits = reinterpret_cast<const MachineEnvelopeConfig&>(config);
-        if (m_flavor == gcfMarlinLegacy || m_flavor == gcfKlipper) {
+        if (m_flavor == gcfMarlinLegacy || m_flavor == gcfKlipper || m_flavor == gcfCraftbotFlow) {
             // Legacy Marlin does not have separate travel acceleration, it uses the 'extruding' value instead.
             m_time_processor.machine_limits.machine_max_acceleration_travel = m_time_processor.machine_limits.machine_max_acceleration_extruding;
         }
@@ -7297,6 +7299,17 @@ void GCodeProcessor::process_M203(const GCodeReader::GCodeLine& line)
             if (line.has_e())
                 set_all_slots(m_time_processor.machine_limits.machine_max_speed_e, i, line.e() * factor);
         }
+    }
+}
+
+void GCodeProcessor::process_M1203(const GCodeReader::GCodeLine& line)
+{
+    float value;
+    if (m_flavor != gcfCraftbotFlow || !line.has_value('A', value))
+        return;
+    for (size_t i = 0; i < static_cast<size_t>(PrintEstimatedStatistics::ETimeMode::Count); ++i) {
+        set_acceleration(static_cast<PrintEstimatedStatistics::ETimeMode>(i), value);
+        set_travel_acceleration(static_cast<PrintEstimatedStatistics::ETimeMode>(i), value);
     }
 }
 

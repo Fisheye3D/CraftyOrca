@@ -62,7 +62,8 @@ enum GCodeFlavor : unsigned char {
     gcfMach3, 
     gcfMachinekit,
     gcfSmoothie, 
-    gcfNoExtrusion
+    gcfNoExtrusion,
+    gcfCraftbotFlow
 };
 
 // How a filament is used across the model.
@@ -116,7 +117,7 @@ enum class WipeTowerType {
 };
 
 enum PrintHostType {
-    htPrusaLink, htPrusaConnect, htOctoPrint, htDuet, htUltiMaker, htFlashAir, htAstroBox, htRepetier, htMKS, htESP3D, htCrealityPrint, htObico, htFlashforge, htSimplyPrint, htElegooLink, ht3DPrinterOS, htMoonraker
+    htPrusaLink, htPrusaConnect, htOctoPrint, htDuet, htUltiMaker, htFlashAir, htAstroBox, htRepetier, htMKS, htESP3D, htCrealityPrint, htObico, htFlashforge, htSimplyPrint, htElegooLink, ht3DPrinterOS, htMoonraker, htCraftbotFlow
 };
 
 enum AuthorizationType {

@@ -875,7 +875,7 @@ public:
             m_gcode += "SET_PRESSURE_ADVANCE ADVANCE=0\n";
         else if (m_gcode_flavor == gcfRepRapFirmware)
             m_gcode += std::string("M572 D") + std::to_string(m_current_tool) + " S0\n";
-        else
+        else if (m_gcode_flavor != gcfCraftbotFlow) // has no pressure advance command
             m_gcode += "M900 K0\n";
 
         return *this;
@@ -1668,6 +1668,10 @@ private:
             std::string limits = "SET_VELOCITY_LIMIT ACCEL=" + std::to_string(acceleration);
             GCodeWriter::append_klipper_accel_to_decel(limits, acceleration, m_accel_to_decel_factor);
             gcode << limits;
+        }
+        else if (m_gcode_flavor == gcfCraftbotFlow) {
+            // M1203: Set XY acceleration and deceleration
+            gcode << "M1203 A" << acceleration << " D" << acceleration;
         }
         else {
             // M204: Set default acceleration

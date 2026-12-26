@@ -54,6 +54,55 @@
 using namespace Slic3r;
 using namespace Slic3r::Test;
 
+TEST_CASE("CraftBot Flow sets the acceleration with M1203", "[GCodeWriter]")
+{
+    PrintConfig config;
+    config.gcode_flavor.value = gcfCraftbotFlow;
+    GCodeWriter writer;
+    writer.apply_print_config(config);
+
+    CHECK_THAT(writer.set_print_acceleration(1200), Catch::Matchers::StartsWith("M1203 A1200 D1200"));
+    CHECK_THAT(writer.set_travel_acceleration(1500), Catch::Matchers::StartsWith("M1203 A1500 D1500"));
+}
+
+TEST_CASE("CraftBot Flow gets no pressure advance command", "[GCodeWriter]")
+{
+    PrintConfig config;
+    config.gcode_flavor.value = GENERATE(gcfMarlinLegacy, gcfCraftbotFlow);
+    GCodeWriter writer;
+    writer.apply_print_config(config);
+
+    CHECK(writer.set_pressure_advance(0.04).empty() == (config.gcode_flavor.value == gcfCraftbotFlow));
+}
+
+TEST_CASE("Only CraftBot Flow numbers below one keep their leading zero", "[GCodeWriter]")
+{
+    // Digits as in E words: the value is padded to them before the decimal point goes in.
+    const auto [value, trimmed, padded] = GENERATE(table<double, std::string, std::string>({
+        { 0.5,     " E.5",      " E0.5" },
+        { -0.5,    " E-.5",     " E-0.5" },
+        { 0.00042, " E.00042",  " E0.00042" },
+        { 0.,      " E0",       " E0" },
+        { 1.,      " E1",       " E1" },
+        { 12.25,   " E12.25",   " E12.25" },
+        { -12.25,  " E-12.25",  " E-12.25" },
+    }));
+    const GCodeFlavor flavor = GENERATE(gcfMarlinLegacy, gcfCraftbotFlow);
+
+    PrintConfig config;
+    config.gcode_flavor.value = flavor;
+    GCodeWriter writer;
+    writer.apply_print_config(config);
+    GCodeG1Formatter formatter(false);
+    formatter.emit_e(value);
+    const std::string line = formatter.string();
+    // The setting is global to the formatters, so leave it as the other tests expect it.
+    config.gcode_flavor.value = gcfMarlinLegacy;
+    writer.apply_print_config(config);
+
+    CHECK(line == "G1" + (flavor == gcfCraftbotFlow ? padded : trimmed) + "\n");
+}
+
 TEST_CASE("Belt machine coordinates retain a non-45-degree slicing angle", "[GCodeWriter][belt]")
 {
     PrintConfig config;

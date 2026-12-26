@@ -58,6 +58,7 @@
 #include "PrintHostDialogs.hpp"
 #include "../Utils/PrintHost.hpp"
 #include "../Utils/Flashforge.hpp"
+#include "../Utils/CraftbotFlowLink.hpp"
 #include "../Utils/UndoRedo.hpp"
 #include "BonjourDialog.hpp"
 #include "CrealityDiscoveryDialog.hpp"
@@ -714,6 +715,13 @@ void PhysicalPrinterDialog::update(bool printer_change)
             m_optgroup->hide_field("flashforge_serial_number");
         }        
         
+        if (opt->value == htCraftbotFlow) {
+            for (const char* opt_key : { "print_host_webui", "printhost_apikey" })
+                m_optgroup->hide_field(opt_key);
+            m_optgroup->show_field("printhost_user");
+            m_optgroup->show_field("printhost_password");
+        }
+
         if (opt->value == htUltiMaker) {
                 m_optgroup->hide_field("printhost_apikey");
                 m_optgroup->hide_field("printhost_authorization_type");
@@ -842,6 +850,17 @@ void PhysicalPrinterDialog::check_host_key_valid()
 
 void PhysicalPrinterDialog::OnOK(wxEvent& event)
 {
+    // The password goes to the system credential store, so that it is not written into the preset file.
+    if (m_config->opt_enum<PrintHostType>("host_type") == htCraftbotFlow) {
+        std::string& password = m_config->opt_string("printhost_password");
+        if (!password.empty()) {
+            if (!CraftbotFlowLink::save_password(m_config->opt_string("print_host"), m_config->opt_string("printhost_user"), password)) {
+                show_error(this, _L("Could not save the CraftBot Flow password in the system credential store."));
+                return;
+            }
+            password.clear();
+        }
+    }
     // Keep this dialog open when the save was cancelled (e.g. the unresolved-plugin warning), or it
     // would close as if the physical printer's preset had been saved.
     if (!wxGetApp().get_tab(Preset::TYPE_PRINTER)->save_preset("", false, false, true, m_preset_name))

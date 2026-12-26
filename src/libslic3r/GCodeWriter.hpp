@@ -319,6 +319,9 @@ private:
 
 class GCodeFormatter {
 public:
+    // Orca: CraftBot Flow firmware rejects numbers without an integer part, so it needs "X0.5" for "X.5".
+    static bool emit_leading_zeros;
+
     explicit GCodeFormatter(bool high_precision) : m_high_precision(high_precision) {
         this->buf_end = buf + buflen;
         this->ptr_err.ptr = this->buf;

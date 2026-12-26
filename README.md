@@ -56,13 +56,13 @@ To bring over your own presets, export them from your other slicer and import th
 ## Printing in parallel or mirror mode
 
 1. Choose a Craftbot Flow IDEX or IDEX XL printer.
-2. In **Prepare**, find the IDEX icon at the bottom of the column of icons beside the plate.
-3. Right-click it and pick a mode. Left-clicking steps through them.
+2. In **Prepare**, pick a mode from **IDEX mode** in the Printer panel. It applies to the selected plate.
+3. Or use the IDEX icon at the bottom of the column beside the plate: right-click for the list, left-click to step through it. Both change the same setting.
 4. Put your part on the left half. A ghost shows where the second head prints its copy.
 
 | Mode | What it does | G-code |
 |---|---|---|
-| Primary | Normal printing with one or two materials | `M9006 S0` |
+| Normal | Prints with one or two materials | `M9006 S0` |
 | Mirror | The right head prints a mirrored copy | `M9006 S1` |
 | Parallel | The right head prints an identical copy | `M9006 S2` |
 | Backup | Selects the firmware's backup mode | `M9006 S5` |

@@ -928,6 +928,12 @@ struct Sidebar::priv
     wxStaticBitmap *image_printer_bed = nullptr;
     ComboBox *      combo_printer_bed = nullptr;
 
+    // IDEX/IQEX mode of the selected plate, the setting the plate's mode icon changes too
+    wxBoxSizer *    sizer_imex_mode   = nullptr;
+    Label *         label_imex_mode   = nullptr;
+    ComboBox *      combo_imex_mode   = nullptr;
+    std::vector<std::string> imex_modes; // mode name of each combo entry
+
     ImageDPIFrame *big_bed_image_popup = nullptr;
     // Printer - sync
     //Button *btn_sync_printer;
@@ -1095,6 +1101,12 @@ void Sidebar::priv::layout_printer(bool isBBL, bool isDual)
         vsizer_printer->AddSpacer(FromDIP(SidebarProps::ContentMarginV()));
         vsizer_printer->Add(hsizer_printer, 0, wxEXPAND | wxLEFT | wxRIGHT, FromDIP(SidebarProps::ContentMargin()));
 
+        // Printer - IDEX/IQEX mode
+        sizer_imex_mode = new wxBoxSizer(wxHORIZONTAL);
+        sizer_imex_mode->Add(label_imex_mode, 0, wxALIGN_CENTER_VERTICAL | wxRIGHT, FromDIP(8));
+        sizer_imex_mode->Add(combo_imex_mode, 1, wxALIGN_CENTER_VERTICAL);
+        vsizer_printer->Add(sizer_imex_mode, 0, wxEXPAND | wxLEFT | wxRIGHT | wxTOP, FromDIP(SidebarProps::ContentMargin()));
+
         // Printer - extruder
 
         // double
@@ -1139,6 +1151,9 @@ void Sidebar::priv::layout_printer(bool isBBL, bool isDual)
     // Orca: we use preset_bundle.is_bbl_vendor() instead of isBBL to determine if the plate type combo box should be shown
     // ref: https://github.com/OrcaSlicer/OrcaSlicer/pull/11610#discussion_r2607411847
     panel_printer_bed->Show(preset_bundle.is_bbl_vendor() || cfg.opt_bool("support_multi_bed_types"));
+
+    const auto *is_imex = cfg.option<ConfigOptionBool>("is_imex");
+    vsizer_printer->Show(sizer_imex_mode, is_imex != nullptr && is_imex->value, true);
 
     extruder_dual_sizer->Show(isDual);
 
@@ -3266,6 +3281,18 @@ Sidebar::Sidebar(Plater *parent)
 
         p->panel_printer_bed->SetSizer(bed_type_sizer);
 
+        // IDEX/IQEX mode of the selected plate
+        p->label_imex_mode = new Label(p->m_panel_printer_content, _L("IDEX mode"));
+        p->label_imex_mode->SetFont(Label::Body_14);
+        p->combo_imex_mode = new ComboBox(p->m_panel_printer_content, wxID_ANY, wxString(""), wxDefaultPosition, wxDefaultSize, 0, nullptr, wxCB_READONLY);
+        p->combo_imex_mode->SetToolTip(_L("How the two print heads work together on the selected plate. The mode icon beside the plate changes the same setting."));
+        p->combo_imex_mode->Bind(wxEVT_COMBOBOX, [this](wxCommandEvent &e) {
+            const int selection = p->combo_imex_mode->GetSelection();
+            if (selection >= 0 && size_t(selection) < p->imex_modes.size())
+                p->plater->set_curr_plate_imex_mode(p->imex_modes[selection]);
+            e.Skip();
+        });
+
         AppConfig *app_config = wxGetApp().app_config;
         std::string str_bed_type = app_config->get("curr_bed_type");
         int bed_type_value = atoi(str_bed_type.c_str());
@@ -4134,6 +4161,7 @@ void Sidebar::update_presets(Preset::Type preset_type)
         // (no physical-printer connect button).
         p->layout_printer(preset_bundle.use_bbl_network() || wxGetApp().app_config->get_bool("use_printer_agents"),
                           isBBL && is_dual_extruder);
+        update_imex_mode(p->plater->get_partplate_list().get_curr_plate());
 
         // Update nozzle titles from printer config (e.g. "Main Nozzle" / "Auxiliary Nozzle" for N6)
         // UI left = DEPUTY_EXTRUDER_ID(1), UI right = MAIN_EXTRUDER_ID(0)
@@ -5598,6 +5626,28 @@ void Sidebar::update_filaments_counter(bool force_layout)
         m_scrolled_sizer->Layout();
 }
 
+void Sidebar::update_imex_mode(const PartPlate *plate)
+{
+    if (plate == nullptr)
+        return;
+    const DynamicPrintConfig &cfg = wxGetApp().preset_bundle->printers.get_edited_preset().config;
+    const auto *is_imex = cfg.option<ConfigOptionBool>("is_imex");
+    if (is_imex == nullptr || !is_imex->value)
+        return;
+
+    std::vector<std::string> modes = imex_plate_mode_choices(cfg);
+    if (modes != p->imex_modes) {
+        p->imex_modes = std::move(modes);
+        p->combo_imex_mode->Clear();
+        for (const std::string &mode : p->imex_modes)
+            p->combo_imex_mode->Append(PartPlate::imex_mode_label(mode));
+    }
+    const auto it = std::find(p->imex_modes.begin(), p->imex_modes.end(), plate->get_imex_mode());
+    const int  selection = it == p->imex_modes.end() ? 0 : int(it - p->imex_modes.begin());
+    if (p->combo_imex_mode->GetSelection() != selection)
+        p->combo_imex_mode->SetSelection(selection);
+}
+
 void Sidebar::msw_rescale()
 {
     SetMinSize(wxSize(39 * wxGetApp().em_unit(), -1));
@@ -5625,6 +5675,7 @@ void Sidebar::msw_rescale()
     p->panel_printer_bed->SetMinSize(FromDIP(PRINTER_PANEL_SIZE));
     p->panel_printer_bed->SetCornerRadius(FromDIP(PRINTER_PANEL_RADIUS));
     p->combo_printer_bed->Rescale();
+    p->combo_imex_mode->Rescale();
     p->combo_printer_bed->SetMinSize(FromDIP(wxSize(18,-1))); // ORCA show only arrow
     p->combo_printer_bed->SetMaxSize(FromDIP(wxSize(18,-1))); // ORCA show only arrow
     bool isDual     = static_cast<wxBoxSizer *>(p->panel_printer_preset->GetSizer())->GetOrientation() == wxVERTICAL;
@@ -5764,7 +5815,7 @@ void Sidebar::sys_color_changed()
             ext->sys_color_changed();
 
     // call a kill focus event to ensure new colors applied
-    for (ComboBox* combo : std::vector<ComboBox*>{p->combo_printer, p->combo_nozzle_dia, p->combo_printer_bed}){
+    for (ComboBox* combo : std::vector<ComboBox*>{p->combo_printer, p->combo_nozzle_dia, p->combo_printer_bed, p->combo_imex_mode}){
         wxFocusEvent fakeEvent(wxEVT_KILL_FOCUS);
         fakeEvent.SetEventObject(combo);
         combo->HandleWindowEvent(fakeEvent);
@@ -8864,6 +8915,8 @@ void Plater::priv::update(unsigned int flags)
         this->restart_background_process(update_status);
     else
         this->schedule_background_process();
+
+    sidebar->update_imex_mode(partplate_list.get_curr_plate());
 
     // BBS
 #if 0
@@ -15038,6 +15091,7 @@ void Plater::priv::on_plate_selected(SimpleEvent&)
 {
     BOOST_LOG_TRIVIAL(debug) << __FUNCTION__ << ":received plate selected event\n" ;
     sidebar->obj_list()->on_plate_selected(partplate_list.get_curr_plate_index());
+    sidebar->update_imex_mode(partplate_list.get_curr_plate());
     notification_manager->close_notification_of_type(NotificationType::LaneLayoutAdvice);
     m_lane_layout_advice_timestamp = 0;
 }
@@ -24109,6 +24163,18 @@ int Plater::set_plate_locked(int plate_index, bool locked)
     return ret;
 }
 
+void Plater::set_curr_plate_imex_mode(const std::string& mode)
+{
+    PartPlate* plate = p->partplate_list.get_curr_plate();
+    if (plate == nullptr || plate->get_imex_mode() == mode)
+        return;
+    take_snapshot("set imex mode");
+    plate->set_imex_mode(mode);
+    update_project_dirty_from_presets();
+    set_plater_dirty(true);
+    update();
+}
+
 int Plater::select_plate(int plate_index, bool need_slice)
 {
     int ret;
@@ -24980,20 +25046,15 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
                 for (size_t i = 0; i < modes.size(); ++i) {
                     int id = wxNewId();
                     mode_ids.push_back(id);
-                    const wxString label = (modes[i] == kImexPrimaryMode) ? _L("Primary") : from_u8(modes[i]);
-                    wxMenuItem* item = menu.AppendRadioItem(id, label);
+                    wxMenuItem* item = menu.AppendRadioItem(id, PartPlate::imex_mode_label(modes[i]));
                     if (modes[i] == current)
                         item->Check(true);
                 }
-                menu.Bind(wxEVT_MENU, [this, curr_plate, modes, mode_ids](wxCommandEvent& e) {
+                menu.Bind(wxEVT_MENU, [this, modes, mode_ids](wxCommandEvent& e) {
                     auto it = std::find(mode_ids.begin(), mode_ids.end(), e.GetId());
                     if (it == mode_ids.end()) return;
                     const size_t idx = std::distance(mode_ids.begin(), it);
-                    take_snapshot("set imex mode");
-                    curr_plate->set_imex_mode(modes[idx]);
-                    update_project_dirty_from_presets();
-                    set_plater_dirty(true);
-                    update();
+                    set_curr_plate_imex_mode(modes[idx]);
                 });
                 popup_menu(*p->view3D->get_canvas3d()->get_wxglcanvas(), menu);
                 ret = 1; // signal to caller: popup was shown, suppress plate context menu
@@ -25003,14 +25064,7 @@ int Plater::select_plate_by_hover_id(int hover_id, bool right_click, bool isModi
                 const std::string current_mode = curr_plate->get_imex_mode();
                 auto it = std::find(modes.begin(), modes.end(), current_mode);
                 size_t next_idx = (it == modes.end()) ? 0 : ((it - modes.begin() + 1) % modes.size());
-                std::string next_mode = modes[next_idx];
-                if (next_mode != current_mode) {
-                    take_snapshot("set imex mode");
-                    curr_plate->set_imex_mode(next_mode);
-                    update_project_dirty_from_presets();
-                    set_plater_dirty(true);
-                    update();
-                }
+                set_curr_plate_imex_mode(modes[next_idx]);
             }
         } else {
             BOOST_LOG_TRIVIAL(error) << __FUNCTION__ << "can not select plate %1%" << plate_index;

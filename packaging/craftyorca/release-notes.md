@@ -24,7 +24,7 @@ Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to
 ## What's in it
 - Craftbot Flow G-code flavor
 - Printer, filament and process profiles for 0.25, 0.4, 0.6 and 0.8 mm nozzles
-- Parallel, mirror and backup modes on the IDEX printers: right-click the IDEX icon beside the plate
+- Parallel, mirror and backup modes on the IDEX printers: pick one from **IDEX mode** in the Printer panel, or use the IDEX icon beside the plate
 - The second head preheats before its turn in two-material prints
 - Sending prints to the printer over the network
 

@@ -403,6 +403,8 @@ public:
     // or reports one, has to resolve it the same way or it describes a different plate.
     std::string get_effective_imex_mode() const;
     void        set_imex_mode(const std::string& mode);
+    // The name shown for a mode: "Normal" for Primary, else the printer's own name for it.
+    static wxString imex_mode_label(const std::string& mode);
     void        reset_imex_mode();
 
     // Per-plate head→filament override (PR3b).

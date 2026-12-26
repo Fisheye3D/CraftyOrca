@@ -488,6 +488,14 @@ std::string PartPlate::get_effective_imex_mode() const
     return kImexPrimaryMode;
 }
 
+wxString PartPlate::imex_mode_label(const std::string& mode)
+{
+    if (mode == kImexPrimaryMode)
+        return _L("Normal");
+    wxString label = from_u8(mode);
+    return label.empty() ? label : label.Left(1).Upper() + label.Mid(1);
+}
+
 void PartPlate::set_imex_mode(const std::string& mode)
 {
     if (mode.empty() || mode == kImexPrimaryMode) {
@@ -2674,9 +2682,8 @@ void PartPlate::render_icons(bool bottom, bool only_name, int hover_id)
                         // on Primary under a process preset that names a mode, which is what
                         // actually slices -- the inherited mode is named after it, so the tooltip
                         // still tells the user what this plate will print as.
-                        std::string cur = get_imex_mode();
+                        const std::string cur       = into_u8(imex_mode_label(get_imex_mode()));
                         const std::string effective = get_effective_imex_mode();
-                        if (cur == kImexPrimaryMode) cur = _u8L("Primary");
                         // One format string, not two catalog fragments concatenated around a
                         // runtime value: translators need to move the mode name within the
                         // sentence, and the space-padded fragments were untranslatable alone.

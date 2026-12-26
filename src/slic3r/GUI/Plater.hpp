@@ -299,6 +299,9 @@ public:
     void set_extruder_nozzle_count(int extruder_id, int nozzle_count);
     void enable_nozzle_count_edit(bool enable);
     void update_dynamic_filament_list();
+    // Shows the IDEX/IQEX mode of `plate`, the selected one, in the Printer panel. The plate is passed in
+    // because Plater::priv refreshes the sidebar while the Plater is still being built.
+    void update_imex_mode(const PartPlate *plate);
 
     PlaterPresetComboBox *  printer_combox();
     ObjectList*             obj_list();
@@ -899,6 +902,10 @@ public:
     // Dispatch a left-click on an IMEX ghost volume in the 3D canvas to the plater-level
     // popover. Implemented in Task 7; stub body for Task 6.
     void on_imex_ghost_click(int physical_head);
+
+    // Changes the selected plate's IDEX/IQEX mode, with an undo step. The plate's mode icon and the
+    // Printer panel's selector both come here.
+    void set_curr_plate_imex_mode(const std::string& mode);
 
     struct ImexGhostTooltip {
         int         physical_head;

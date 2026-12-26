@@ -34,7 +34,7 @@ env:
 
 jobs:
   deps:
-    name: Build libraries
+    name: 'Windows: build libraries'
     if: ${{ github.event_name == 'push' || inputs.windows }}
     runs-on: windows-latest
     outputs:
@@ -81,7 +81,7 @@ jobs:
           key: ${{ steps.key.outputs.key }}
 
   installer:
-    name: Build installer
+    name: 'Windows: build installer'
     needs: deps
     runs-on: windows-latest
     env:
@@ -145,7 +145,7 @@ jobs:
           retention-days: 14
 
   linux:
-    name: Build Linux ${{ matrix.arch }}
+    name: 'Linux: ${{ matrix.arch }}'
     if: ${{ github.event_name == 'push' || inputs.linux }}
     strategy:
       fail-fast: false
@@ -198,13 +198,15 @@ jobs:
           retention-days: 14
 
   macos:
-    name: Build macOS ${{ matrix.arch }}
+    name: 'macOS: ${{ matrix.arch }}'
     if: ${{ github.event_name == 'push' || inputs.macos }}
     strategy:
       fail-fast: false
       matrix:
-        arch: [arm64, x86_64]
-    runs-on: macos-15
+        include:
+          - { arch: arm64, os: macos-15 }
+          - { arch: x86_64, os: macos-15-intel }
+    runs-on: ${{ matrix.os }}
     env:
       DEPLOYMENT_TARGET: '10.15'
     steps:

@@ -1,0 +1,159 @@
+name: CraftyOrca test release
+
+# Builds the Windows installer and publishes it as a pre-release. Run it by hand, or push a
+# tag that starts with craftyorca-v.
+on:
+  push:
+    tags:
+      - 'craftyorca-v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag'
+        required: true
+        default: 'craftyorca-v2.6.0-test.1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: craftyorca-release
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  deps:
+    name: Build libraries
+    runs-on: windows-latest
+    outputs:
+      key: ${{ steps.key.outputs.key }}
+    steps:
+      - name: Check the tag
+        shell: bash
+        run: |
+          [[ "$TAG" =~ ^craftyorca-v[0-9A-Za-z.-]+$ ]] || { echo "::error::The tag must look like craftyorca-v2.6.0-test.1"; exit 1; }
+
+      - uses: actions/checkout@v7
+
+      - id: key
+        shell: bash
+        run: echo "key=craftyorca-windows-x64-clang-${{ hashFiles('deps/**') }}" >> "$GITHUB_OUTPUT"
+
+      - id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: ${{ steps.key.outputs.key }}
+          lookup-only: true
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.3.0"
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: microsoft/setup-msbuild@v3
+
+      - name: Build
+        if: steps.cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          choco install strawberryperl
+          .\build_win.bat -d --arch x64 --deps-dir "$($env:GITHUB_WORKSPACE.Replace('\', '/'))/deps/build" -l -x
+          exit $LASTEXITCODE
+
+      - if: steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: ${{ steps.key.outputs.key }}
+
+  installer:
+    name: Build installer
+    needs: deps
+    runs-on: windows-latest
+    env:
+      NSIS_VERSION: '3.13'
+      NSIS_SHA256: BA63DFFC4410EE89193E1CB5A41989991BD77C61068DA17E3156D136B7B0B3D8
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/cache/restore@v6
+        with:
+          path: deps/build/OrcaSlicer_dep
+          key: ${{ needs.deps.outputs.key }}
+          fail-on-cache-miss: true
+
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: "~4.3.0"
+
+      - uses: microsoft/setup-msbuild@v3
+
+      - name: Install NSIS
+        shell: pwsh
+        run: |
+          $zip = Join-Path $env:RUNNER_TEMP 'nsis.zip'
+          curl.exe -fsSL --retry 5 --retry-all-errors --retry-delay 15 -o $zip "https://downloads.sourceforge.net/project/nsis/NSIS%203/$env:NSIS_VERSION/nsis-$env:NSIS_VERSION.zip"
+          if ($LASTEXITCODE -ne 0) { throw 'NSIS download failed.' }
+          if ((Get-FileHash $zip -Algorithm SHA256).Hash -ne $env:NSIS_SHA256) { throw 'NSIS does not match its pinned SHA256.' }
+          Expand-Archive $zip $env:RUNNER_TEMP
+          Join-Path $env:RUNNER_TEMP "nsis-$env:NSIS_VERSION" | Out-File -Append -FilePath $env:GITHUB_PATH -Encoding utf8
+
+      - name: Build
+        shell: pwsh
+        run: |
+          .\build_win.bat --installer --arch x64 --build-dir build --deps-dir "$($env:GITHUB_WORKSPACE.Replace('\', '/'))/deps/build" -l -x
+          exit $LASTEXITCODE
+
+      # A per-user install must hold the program and the Craftbot profiles, and remove itself.
+      - name: Install, check and uninstall
+        shell: pwsh
+        timeout-minutes: 20
+        run: |
+          $found = @(Get-ChildItem build/CraftyOrca_Windows_Installer_*.exe)
+          if ($found.Count -ne 1) { throw "Expected one installer, found $($found.Count)." }
+          $setup = Start-Process -Wait -PassThru -FilePath $found[0].FullName -ArgumentList '/S', '/CurrentUser'
+          if ($setup.ExitCode -ne 0) { throw "The installer ended with code $($setup.ExitCode)." }
+          $key = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\CraftyOrca'
+          $tree = (Get-ItemProperty $key).InstallLocation.Trim('"')
+          foreach ($file in 'orca-slicer.exe', 'OrcaSlicer.dll', 'resources\profiles\Craftbot.json') {
+            if (-not (Test-Path (Join-Path $tree $file))) { throw "$file is not in $tree." }
+          }
+          Start-Process -Wait -FilePath (Join-Path $tree 'uninstall.exe') -ArgumentList '/S'
+          $deadline = (Get-Date).AddMinutes(10)
+          while ((Test-Path $key) -and (Get-Date) -lt $deadline) { Start-Sleep 2 }
+          if (Test-Path $key) { throw 'The uninstaller left its entry behind.' }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: craftyorca-installer
+          path: build/CraftyOrca_Windows_Installer_*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Publish pre-release
+    needs: installer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: packaging/craftyorca
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: craftyorca-installer
+          path: out
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd out && sha256sum *.exe > SHA256SUMS.txt)
+          gh release create "$TAG" out/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "CraftyOrca test build (${TAG#craftyorca-v})" --notes-file packaging/craftyorca/release-notes.md

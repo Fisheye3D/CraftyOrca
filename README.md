@@ -11,8 +11,9 @@
 </div>
 
 > [!WARNING]
-> **This is a test build.** The profiles slice cleanly, but the start G-code, the parallel, mirror and backup modes, and mixed nozzle sizes haven't been confirmed on a real printer yet. Check your G-code, start with a small print, and stay near the power switch the first time you use a new mode or two nozzle sizes.
-
+> **This is a test build.**
+>
+> 
 ## Supported printers
 
 | Printer | Nozzles (mm) | Print modes |

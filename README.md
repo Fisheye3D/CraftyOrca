@@ -62,7 +62,7 @@ To bring over your own presets, export them from your other slicer and import th
 
 On a Craftbot Flow IDEX or IDEX XL:
 
-1. In **Prepare**, set **Left** and **Right** in the Printer panel to the nozzles on your printer. **Variant** then reads *Mix*. Picking a size there puts both heads back on that size.
+1. In **Prepare**, set **Left** and **Right** in the Printer panel to the nozzles on your printer. **Nozzle type** beside the printer sets what they are made of, such as brass or hardened steel.
 2. Load a filament for each head: filament 1 prints with the left head and filament 2 with the right.
 3. Choose what each head prints. Give a whole part to a filament, or use the filament settings under **Multimaterial** in the print settings, such as filament 2 for sparse infill.
 4. Pick a layer height both nozzles can print. With 0.4 and 0.8, that is 0.16 to 0.30 mm.

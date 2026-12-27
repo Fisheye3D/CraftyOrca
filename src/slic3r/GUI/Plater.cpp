@@ -392,6 +392,7 @@ wxDEFINE_EVENT(EVT_NOTICE_CHILDE_SIZE_CHANGED, SimpleEvent);
 wxDEFINE_EVENT(EVT_NOTICE_FULL_SCREEN_CHANGED, IntEvent);
 #define PRINTER_THUMBNAIL_SIZE (wxSize(40, 40)) // ORCA
 #define PRINTER_PANEL_SIZE (    wxSize(70, 60)) // ORCA
+#define NOZZLE_TYPE_PANEL_WIDTH 122
 #define PRINTER_PANEL_RADIUS (6) // ORCA
 #define BTN_SYNC_SIZE (wxSize(FromDIP(96), FromDIP(98)))
 
@@ -1058,6 +1059,13 @@ struct Sidebar::priv
     // Fits `extruders` with the nozzle `diameter`. Heads of different sizes are edits of the selected printer preset;
     // once all have one size, that size's own preset is selected.
     bool pick_head_nozzles(const std::vector<size_t> &extruders, const wxString &diameter);
+    // The box beside the printer picks the machine variant, or the nozzle type where the Nozzle card picks the sizes.
+    bool nozzle_box_picks_type = false;
+    void set_nozzle_box_picks_type(bool picks_type);
+    // Fills the box with the nozzle types and selects the one the heads have.
+    void update_nozzle_type_choices();
+    // Makes every head's nozzle of `type`, as an edit of the selected printer preset.
+    void pick_nozzle_type(NozzleType type);
     void update_sync_status(const MachineObject* obj);
 
     // Filament Track Switch (H2-family accessory): true only when the connected printer is the
@@ -2035,6 +2043,58 @@ std::vector<std::string> Sidebar::priv::head_nozzle_choices()
         return variant.empty() || variant.find_first_not_of("0123456789.") != std::string::npos;
     }), choices.end());
     return choices.size() > 1 ? choices : std::vector<std::string>();
+}
+
+// The nozzle types to pick, with their labels. "Undefined" is no nozzle to fit.
+static std::vector<std::pair<NozzleType, wxString>> nozzle_type_choices()
+{
+    const ConfigOptionDef                       &def = *print_config_def.get("nozzle_type");
+    std::vector<std::pair<NozzleType, wxString>> choices;
+    for (size_t i = 0; i < def.enum_values.size(); ++i)
+        if (const auto type = NozzleType(def.enum_keys_map->at(def.enum_values[i])); type != ntUndefine)
+            choices.emplace_back(type, _(def.enum_labels[i]));
+    return choices;
+}
+
+void Sidebar::priv::set_nozzle_box_picks_type(bool picks_type)
+{
+    nozzle_box_picks_type = picks_type;
+    // The names of the types are wider than the sizes.
+    const wxSize panel_size(picks_type ? NOZZLE_TYPE_PANEL_WIDTH : PRINTER_PANEL_SIZE.GetWidth(), PRINTER_PANEL_SIZE.GetHeight());
+    const wxSize combo_size = plater->FromDIP(wxSize(panel_size.GetWidth() - 4, 26));
+    panel_nozzle_dia->SetMinSize(plater->FromDIP(panel_size));
+    combo_nozzle_dia->SetMinSize(combo_size);
+    combo_nozzle_dia->SetMaxSize(combo_size);
+    combo_nozzle_dia->SetFont(picks_type ? Label::Body_10 : Label::Body_14);
+    label_nozzle_title->SetLabel(picks_type ? _L("Nozzle type") : _L("Variant"));
+    label_nozzle_type->Show(!picks_type);
+    if (!picks_type)
+        combo_nozzle_dia->SetToolTip(wxString());
+}
+
+void Sidebar::priv::update_nozzle_type_choices()
+{
+    const auto *types = wxGetApp().preset_bundle->printers.get_edited_preset().config.option<ConfigOptionEnumsGenericNullable>("nozzle_type");
+    const bool  one_type = types != nullptr && !types->values.empty() &&
+        std::all_of(types->values.begin(), types->values.end(), [types](int type) { return type == types->values.front(); });
+    wxString shown = types == nullptr || one_type ? wxString("-") : _L("Mix");
+    combo_nozzle_dia->Clear();
+    for (const auto &[type, label] : nozzle_type_choices()) {
+        combo_nozzle_dia->Append(label);
+        if (one_type && types->values.front() == int(type))
+            shown = label;
+    }
+    combo_nozzle_dia->SetValue(shown);
+    combo_nozzle_dia->SetToolTip(shown == "-" ? wxString() : shown);
+}
+
+void Sidebar::priv::pick_nozzle_type(NozzleType type)
+{
+    DynamicPrintConfig config = wxGetApp().preset_bundle->printers.get_edited_preset().config;
+    if (auto *types = config.option<ConfigOptionEnumsGenericNullable>("nozzle_type")) {
+        std::fill(types->values.begin(), types->values.end(), int(type));
+        wxGetApp().get_tab(Preset::TYPE_PRINTER)->load_config(config);
+    }
 }
 
 bool Sidebar::priv::pick_head_nozzles(const std::vector<size_t> &extruders, const wxString &diameter)
@@ -3248,8 +3308,11 @@ Sidebar::Sidebar(Plater *parent)
             // instead of feeding an extruder card's combo. Deferred, because switching preset
             // rebuilds this very combo.
             const wxString diameter = p->combo_nozzle_dia->GetValue();
-            p->combo_nozzle_dia->CallAfter([this, diameter]() {
-                pick_nozzle_variant(into_u8(diameter));
+            p->combo_nozzle_dia->CallAfter([this, diameter, choice = p->combo_nozzle_dia->GetSelection()]() {
+                if (!p->nozzle_box_picks_type)
+                    pick_nozzle_variant(into_u8(diameter));
+                else if (const auto types = nozzle_type_choices(); choice >= 0 && choice < int(types.size()))
+                    p->pick_nozzle_type(types[choice].first);
             });
             e.Skip();
         });
@@ -4346,7 +4409,7 @@ void Sidebar::update_presets(Preset::Type preset_type)
             //if (!p->is_switching_diameter)
                 update_extruder_diameter(0, *p->single_extruder);
             // The card reads the nozzles out, the variant box above is what switches the machine. On an
-            // IDEX/IQEX printer the card also fits each head with its own nozzle.
+            // IDEX/IQEX printer the card fits each head with its own nozzle, and the box picks their type.
             const std::vector<std::string> head_nozzles = multi_extruder_rows ? Sidebar::priv::head_nozzle_choices() : std::vector<std::string>();
             p->single_extruder->SetRowDiameters(nozzle_diameter->values, head_nozzles);
             if (multi_extruder_rows) {
@@ -4369,38 +4432,38 @@ void Sidebar::update_presets(Preset::Type preset_type)
                 update_extruder_diameter(1, *p->right_extruder);
             }
 
-            // ORCA sync unified nozzle combo box
-            p->combo_nozzle_dia->Clear();
-            for (size_t i = 0; i < diameters.size(); ++i)
-                p->combo_nozzle_dia->Append(diameters[i], {});
-            // Prefer the variant the preset names: a mixed-nozzle machine reads "0.4+0.6", which is
-            // no single extruder's diameter. A user preset that changed its nozzle, saved or not, reads that
-            // nozzle, not the variant it inherited (PresetBundle::printer_preset_variant()).
-            const int variant = p->combo_nozzle_dia->FindString(PresetBundle::printer_preset_variant(printer_preset));
-            p->combo_nozzle_dia->SetSelection(variant != wxNOT_FOUND ? variant : (*p->single_extruder).combo_diameter->GetSelection());
-            // Heads of different sizes match no size of the list, where a pick fits them all.
-            if (!head_nozzles.empty() && std::any_of(nozzle_diameter->values.begin(), nozzle_diameter->values.end(), [nozzle_diameter](double value) {
-                    return !is_approx(value, nozzle_diameter->values.front());
-                }))
-                p->combo_nozzle_dia->SetValue(_L("Mix"));
-            
-            // ORCA update nozzle type
-            const auto& full_config = wxGetApp().preset_bundle->full_config();
-            wxString nozzle_type = "-";
-            const ConfigOptionEnumsGenericNullable* cfg_nozzle_type = full_config.option<ConfigOptionEnumsGenericNullable>("nozzle_type");
-            if(cfg_nozzle_type != nullptr){
-                std::vector<NozzleType> nozzle_types(cfg_nozzle_type->size());
-                for (size_t idx = 0; idx < cfg_nozzle_type->size(); ++idx)
-                    nozzle_types[idx] = NozzleType(cfg_nozzle_type->values[idx]);
-                // NEEDFIX this part can be replaced with shorter names
-                nozzle_type = nozzle_types[0] == ntHardenedSteel   ? _L("Hardened Steel") :
-                              nozzle_types[0] == ntStainlessSteel  ? _L("Stainless Steel") :
-                              nozzle_types[0] == ntTungstenCarbide ? _L("Tungsten Carbide") :
-                              nozzle_types[0] == ntBrass           ? _L("Brass")
-                                                                   : wxString("-"); // Undefined
+            p->set_nozzle_box_picks_type(!head_nozzles.empty());
+            if (p->nozzle_box_picks_type)
+                p->update_nozzle_type_choices();
+            else {
+                // ORCA sync unified nozzle combo box
+                p->combo_nozzle_dia->Clear();
+                for (size_t i = 0; i < diameters.size(); ++i)
+                    p->combo_nozzle_dia->Append(diameters[i], {});
+                // Prefer the variant the preset names: a mixed-nozzle machine reads "0.4+0.6", which is
+                // no single extruder's diameter. A user preset that changed its nozzle, saved or not, reads that
+                // nozzle, not the variant it inherited (PresetBundle::printer_preset_variant()).
+                const int variant = p->combo_nozzle_dia->FindString(PresetBundle::printer_preset_variant(printer_preset));
+                p->combo_nozzle_dia->SetSelection(variant != wxNOT_FOUND ? variant : (*p->single_extruder).combo_diameter->GetSelection());
+
+                // ORCA update nozzle type
+                const auto& full_config = wxGetApp().preset_bundle->full_config();
+                wxString nozzle_type = "-";
+                const ConfigOptionEnumsGenericNullable* cfg_nozzle_type = full_config.option<ConfigOptionEnumsGenericNullable>("nozzle_type");
+                if(cfg_nozzle_type != nullptr){
+                    std::vector<NozzleType> nozzle_types(cfg_nozzle_type->size());
+                    for (size_t idx = 0; idx < cfg_nozzle_type->size(); ++idx)
+                        nozzle_types[idx] = NozzleType(cfg_nozzle_type->values[idx]);
+                    // NEEDFIX this part can be replaced with shorter names
+                    nozzle_type = nozzle_types[0] == ntHardenedSteel   ? _L("Hardened Steel") :
+                                  nozzle_types[0] == ntStainlessSteel  ? _L("Stainless Steel") :
+                                  nozzle_types[0] == ntTungstenCarbide ? _L("Tungsten Carbide") :
+                                  nozzle_types[0] == ntBrass           ? _L("Brass")
+                                                                       : wxString("-"); // Undefined
+                }
+                p->label_nozzle_type->SetLabel(nozzle_type);
+                p->label_nozzle_type->SetToolTip(nozzle_type == "-" ? "" : nozzle_type);
             }
-            p->label_nozzle_type->SetLabel(nozzle_type);
-            p->label_nozzle_type->SetToolTip(nozzle_type == "-" ? "" : nozzle_type);
 
             p->image_printer_bed->SetBitmap(create_scaled_bitmap(image_path, this, PRINTER_THUMBNAIL_SIZE.GetHeight()));
         }
@@ -5779,7 +5842,7 @@ void Sidebar::msw_rescale()
     p->combo_printer->SetMaxSize(wxSize(-1, FromDIP(30))); // limiting height makes badge visible
     p->btn_edit_printer->msw_rescale();
 
-    p->panel_nozzle_dia->SetMinSize(FromDIP(PRINTER_PANEL_SIZE));
+    p->set_nozzle_box_picks_type(p->nozzle_box_picks_type);
     p->panel_nozzle_dia->SetCornerRadius(FromDIP(PRINTER_PANEL_RADIUS));
     p->combo_nozzle_dia->Rescale();
 

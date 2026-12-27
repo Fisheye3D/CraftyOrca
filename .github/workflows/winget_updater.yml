@@ -4,6 +4,8 @@ on:
     types: [ released ]
 jobs:
   publish:
+    # Submits OrcaSlicer's own package, so a fork must not run it.
+    if: github.repository == 'OrcaSlicer/OrcaSlicer'
     runs-on: windows-latest
     steps:
       - uses: vedantmgoyal9/winget-releaser@main

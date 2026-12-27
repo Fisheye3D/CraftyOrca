@@ -275,7 +275,7 @@ jobs:
   # the Sparkle prerelease channel by the worker, from the release's own flag.
   release_metadata:
     name: Sign the macOS DMG for the appcast
-    if: ${{ github.event_name == 'release' && github.event.release.tag_name != 'nightly-builds' }}
+    if: ${{ github.repository == 'OrcaSlicer/OrcaSlicer' && github.event_name == 'release' && github.event.release.tag_name != 'nightly-builds' }}
     runs-on: macos-15
     # SPARKLE_PRIVATE_KEY is a repository secret, so any workflow in this repository can
     # use it; this job is gated only by the publisher check below and by the Build all run

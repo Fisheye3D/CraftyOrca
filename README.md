@@ -61,9 +61,9 @@ To bring over your own presets, export them from your other slicer and import th
 
 ## Using two nozzle sizes
 
-<img src="docs/images/nozzle-sizes.png" alt="The Printer panel in Normal mode, with a 0.4 nozzle on the left head and a 0.6 on the right" width="383">
+![Normal mode with a 0.4 nozzle picked for the left head and a 0.8 for the right](docs/images/nozzle-sizes.png)
 
-*A 0.4 nozzle on the left head and a 0.6 on the right, in Normal mode.*
+*A 0.4 nozzle on the left head and a 0.8 on the right, in Normal mode.*
 
 On a Craftbot Flow IDEX or IDEX XL:
 
@@ -84,7 +84,7 @@ To keep the combination, save it as your own printer preset. If you use your own
 
 ![Mirror mode picked in the Printer panel, with the plate split into a zone for each head](docs/images/mirror-mode.png)
 
-*The plate in Mirror mode. The left side is for your part, the gold side is where the right head prints the copy, and parts must stay out of the red strip so the heads don't collide. The two nozzle sizes still differ here, so **set them to the same size before you slice**.*
+*Mirror mode, with a 0.4 nozzle on both heads. The left side is for your part, the gold side is where the right head prints the copy, and parts must stay out of the red strip so the heads don't collide.*
 
 | Mode | What it does | G-code |
 |---|---|---|

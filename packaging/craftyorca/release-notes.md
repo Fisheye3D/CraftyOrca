@@ -1,4 +1,4 @@
-**Test build.** The profiles slice cleanly, but parallel, mirror and backup modes and the new start G-code have not been confirmed on a real printer. Expect rough edges.
+**Test build.** The profiles slice cleanly, but parallel, mirror and backup modes, mixed nozzle sizes and the new start G-code have not been confirmed on a real printer. Expect rough edges.
 
 CraftyOrca is an unofficial build of OrcaSlicer for Craftbot Flow, Flow XL, Flow IDEX and Flow IDEX XL.
 
@@ -21,6 +21,11 @@ None of these are signed with a paid developer certificate, so your computer may
 
 Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to a regular OrcaSlicer and keeps its own settings, so import any presets you want to bring over.
 
+## New in this build
+- **A different nozzle size on each head.** On the IDEX printers, set the **Left** and **Right** nozzle in the Printer panel, for example 0.4 mm on one head and 0.8 mm on the other.
+- Use Normal mode for two sizes. Parallel and mirror need the same size on both heads; if the sizes differ, CraftyOrca says so and doesn't slice.
+- **Nozzle type** in the same panel sets the nozzle material.
+
 ## What's in it
 - Craftbot Flow G-code flavor
 - Printer, filament and process profiles for 0.25, 0.4, 0.6 and 0.8 mm nozzles
@@ -30,6 +35,6 @@ Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to
 
 ## Before you print
 - Check the start G-code against what you use now.
-- Make the first parallel or mirror print small, watch the first layer, and stay near the power switch.
+- Make the first parallel, mirror or mixed-nozzle print small, watch the first layer, and stay near the power switch.
 
 Report problems in this repository's Issues, not to the OrcaSlicer project. Include your printer model and the G-code or project file.

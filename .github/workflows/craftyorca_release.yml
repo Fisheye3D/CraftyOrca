@@ -1,6 +1,6 @@
 name: CraftyOrca test release
 
-# Builds CraftyOrca for Windows, macOS and Linux and publishes it as a pre-release. Run it by
+# Builds CraftyOrca for Windows, macOS and Linux and publishes it as the latest release. Run it by
 # hand, or push a tag that starts with craftyorca-v. A run for a tag that has a release already
 # adds its files to that release.
 on:
@@ -12,7 +12,7 @@ on:
       tag:
         description: 'Release tag'
         required: true
-        default: 'craftyorca-v2.6.0-test.1'
+        default: 'craftyorca-v2.6.0-test.2'
       windows:
         description: 'Windows'
         type: boolean
@@ -331,7 +331,7 @@ jobs:
 
   # Publishes whatever was built, so one failed platform does not hold back the others.
   publish:
-    name: Publish pre-release
+    name: Publish release
     needs: [installer, linux, macos]
     # always(), so a Mac job that GitHub dropped does not hold back the rest either.
     if: ${{ always() && (contains(needs.*.result, 'success') || inputs.from_run) }}
@@ -384,7 +384,7 @@ jobs:
           else
             # The branch, not the commit: GitHub refuses to tag an older commit whose workflow files
             # differ from the branch's.
-            gh release create "$TAG" --target "$GITHUB_REF_NAME" --prerelease \
+            gh release create "$TAG" --target "$GITHUB_REF_NAME" --latest \
               --title "CraftyOrca test build (${TAG#craftyorca-v})" --notes-file "$notes"
           fi
           cd out

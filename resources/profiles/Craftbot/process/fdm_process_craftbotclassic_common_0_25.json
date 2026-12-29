@@ -1,0 +1,15 @@
+{
+	"type": "process",
+	"name": "fdm_process_craftbotclassic_common_0_25",
+	"inherits": "fdm_process_craftbotflow_common_0_25",
+	"from": "system",
+	"instantiation": "false",
+	"default_acceleration": "0",
+	"support_threshold_angle": "40",
+	"compatible_printers": [
+		"Craftbot Plus 0.25 nozzle",
+		"Craftbot Plus Pro 0.25 nozzle",
+		"Craftbot XL 0.25 nozzle",
+		"Craftbot 3 0.25 nozzle"
+	]
+}

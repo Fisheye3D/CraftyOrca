@@ -1,9 +1,17 @@
 {
 	"name": "Craftbot",
-	"version": "02.04.00.02",
+	"version": "02.04.00.03",
 	"force_update": "0",
 	"description": "Craftbot configurations",
 	"machine_model_list": [
+		{
+			"name": "Craftbot 2",
+			"sub_path": "machine/Craftbot 2.json"
+		},
+		{
+			"name": "Craftbot 3",
+			"sub_path": "machine/Craftbot 3.json"
+		},
 		{
 			"name": "Craftbot Flow",
 			"sub_path": "machine/Craftbot Flow.json"
@@ -17,8 +25,24 @@
 			"sub_path": "machine/Craftbot Flow IDEX XL.json"
 		},
 		{
+			"name": "Craftbot Flow Wide XL",
+			"sub_path": "machine/Craftbot Flow Wide XL.json"
+		},
+		{
 			"name": "Craftbot Flow XL",
 			"sub_path": "machine/Craftbot Flow XL.json"
+		},
+		{
+			"name": "Craftbot Plus",
+			"sub_path": "machine/Craftbot Plus.json"
+		},
+		{
+			"name": "Craftbot Plus Pro",
+			"sub_path": "machine/Craftbot Plus Pro.json"
+		},
+		{
+			"name": "Craftbot XL",
+			"sub_path": "machine/Craftbot XL.json"
 		}
 	],
 	"process_list": [
@@ -55,6 +79,10 @@
 			"sub_path": "process/0.30mm Superdraft @CraftbotFlow.json"
 		},
 		{
+			"name": "fdm_process_craftbotclassic_common",
+			"sub_path": "process/fdm_process_craftbotclassic_common.json"
+		},
+		{
 			"name": "fdm_process_craftbotflow_common_0_25",
 			"sub_path": "process/fdm_process_craftbotflow_common_0_25.json"
 		},
@@ -75,6 +103,30 @@
 			"sub_path": "process/0.20mm Dual Material @CraftbotFlowIDEX.json"
 		},
 		{
+			"name": "0.05mm Ultradetail @CraftbotClassic",
+			"sub_path": "process/0.05mm Ultradetail @CraftbotClassic.json"
+		},
+		{
+			"name": "0.10mm Detail @CraftbotClassic",
+			"sub_path": "process/0.10mm Detail @CraftbotClassic.json"
+		},
+		{
+			"name": "0.15mm Optimal @CraftbotClassic",
+			"sub_path": "process/0.15mm Optimal @CraftbotClassic.json"
+		},
+		{
+			"name": "0.20mm Standard @CraftbotClassic",
+			"sub_path": "process/0.20mm Standard @CraftbotClassic.json"
+		},
+		{
+			"name": "0.25mm Draft @CraftbotClassic",
+			"sub_path": "process/0.25mm Draft @CraftbotClassic.json"
+		},
+		{
+			"name": "0.30mm Superdraft @CraftbotClassic",
+			"sub_path": "process/0.30mm Superdraft @CraftbotClassic.json"
+		},
+		{
 			"name": "0.05mm Optimal 0.25 nozzle @CraftbotFlow",
 			"sub_path": "process/0.05mm Optimal 0.25 nozzle @CraftbotFlow.json"
 		},
@@ -85,6 +137,10 @@
 		{
 			"name": "0.15mm Draft 0.25 nozzle @CraftbotFlow",
 			"sub_path": "process/0.15mm Draft 0.25 nozzle @CraftbotFlow.json"
+		},
+		{
+			"name": "fdm_process_craftbotclassic_common_0_25",
+			"sub_path": "process/fdm_process_craftbotclassic_common_0_25.json"
 		},
 		{
 			"name": "0.15mm Detail 0.6 nozzle @CraftbotFlow",
@@ -107,6 +163,10 @@
 			"sub_path": "process/0.40mm Superdraft 0.6 nozzle @CraftbotFlow.json"
 		},
 		{
+			"name": "fdm_process_craftbotclassic_common_0_6",
+			"sub_path": "process/fdm_process_craftbotclassic_common_0_6.json"
+		},
+		{
 			"name": "0.30mm Standard 0.8 nozzle @CraftbotFlow",
 			"sub_path": "process/0.30mm Standard 0.8 nozzle @CraftbotFlow.json"
 		},
@@ -117,6 +177,10 @@
 		{
 			"name": "0.40mm Superdraft 0.8 nozzle @CraftbotFlow",
 			"sub_path": "process/0.40mm Superdraft 0.8 nozzle @CraftbotFlow.json"
+		},
+		{
+			"name": "fdm_process_craftbotclassic_common_0_8",
+			"sub_path": "process/fdm_process_craftbotclassic_common_0_8.json"
 		},
 		{
 			"name": "0.15mm Fast @CraftbotFlow",
@@ -133,6 +197,50 @@
 		{
 			"name": "0.20mm Soluble Support @CraftbotFlowIDEX",
 			"sub_path": "process/0.20mm Soluble Support @CraftbotFlowIDEX.json"
+		},
+		{
+			"name": "0.05mm Optimal 0.25 nozzle @CraftbotClassic",
+			"sub_path": "process/0.05mm Optimal 0.25 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.10mm Standard 0.25 nozzle @CraftbotClassic",
+			"sub_path": "process/0.10mm Standard 0.25 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.15mm Draft 0.25 nozzle @CraftbotClassic",
+			"sub_path": "process/0.15mm Draft 0.25 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.15mm Detail 0.6 nozzle @CraftbotClassic",
+			"sub_path": "process/0.15mm Detail 0.6 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.20mm Optimal 0.6 nozzle @CraftbotClassic",
+			"sub_path": "process/0.20mm Optimal 0.6 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.30mm Standard 0.6 nozzle @CraftbotClassic",
+			"sub_path": "process/0.30mm Standard 0.6 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.35mm Draft 0.6 nozzle @CraftbotClassic",
+			"sub_path": "process/0.35mm Draft 0.6 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.40mm Superdraft 0.6 nozzle @CraftbotClassic",
+			"sub_path": "process/0.40mm Superdraft 0.6 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.30mm Standard 0.8 nozzle @CraftbotClassic",
+			"sub_path": "process/0.30mm Standard 0.8 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.35mm Draft 0.8 nozzle @CraftbotClassic",
+			"sub_path": "process/0.35mm Draft 0.8 nozzle @CraftbotClassic.json"
+		},
+		{
+			"name": "0.40mm Superdraft 0.8 nozzle @CraftbotClassic",
+			"sub_path": "process/0.40mm Superdraft 0.8 nozzle @CraftbotClassic.json"
 		}
 	],
 	"filament_list": [
@@ -491,6 +599,10 @@
 			"sub_path": "machine/fdm_craftbotflow_common.json"
 		},
 		{
+			"name": "Craftbot 3 0.4 nozzle",
+			"sub_path": "machine/Craftbot 3 0.4 nozzle.json"
+		},
+		{
 			"name": "Craftbot Flow 0.4 nozzle",
 			"sub_path": "machine/Craftbot Flow 0.4 nozzle.json"
 		},
@@ -503,8 +615,28 @@
 			"sub_path": "machine/Craftbot Flow IDEX XL 0.4 nozzle.json"
 		},
 		{
+			"name": "Craftbot Flow Wide XL 0.4 nozzle",
+			"sub_path": "machine/Craftbot Flow Wide XL 0.4 nozzle.json"
+		},
+		{
 			"name": "Craftbot Flow XL 0.4 nozzle",
 			"sub_path": "machine/Craftbot Flow XL 0.4 nozzle.json"
+		},
+		{
+			"name": "fdm_craftbotclassic_common",
+			"sub_path": "machine/fdm_craftbotclassic_common.json"
+		},
+		{
+			"name": "Craftbot 3 0.25 nozzle",
+			"sub_path": "machine/Craftbot 3 0.25 nozzle.json"
+		},
+		{
+			"name": "Craftbot 3 0.6 nozzle",
+			"sub_path": "machine/Craftbot 3 0.6 nozzle.json"
+		},
+		{
+			"name": "Craftbot 3 0.8 nozzle",
+			"sub_path": "machine/Craftbot 3 0.8 nozzle.json"
 		},
 		{
 			"name": "Craftbot Flow 0.25 nozzle",
@@ -543,6 +675,18 @@
 			"sub_path": "machine/Craftbot Flow IDEX XL 0.8 nozzle.json"
 		},
 		{
+			"name": "Craftbot Flow Wide XL 0.25 nozzle",
+			"sub_path": "machine/Craftbot Flow Wide XL 0.25 nozzle.json"
+		},
+		{
+			"name": "Craftbot Flow Wide XL 0.6 nozzle",
+			"sub_path": "machine/Craftbot Flow Wide XL 0.6 nozzle.json"
+		},
+		{
+			"name": "Craftbot Flow Wide XL 0.8 nozzle",
+			"sub_path": "machine/Craftbot Flow Wide XL 0.8 nozzle.json"
+		},
+		{
 			"name": "Craftbot Flow XL 0.25 nozzle",
 			"sub_path": "machine/Craftbot Flow XL 0.25 nozzle.json"
 		},
@@ -553,6 +697,58 @@
 		{
 			"name": "Craftbot Flow XL 0.8 nozzle",
 			"sub_path": "machine/Craftbot Flow XL 0.8 nozzle.json"
+		},
+		{
+			"name": "Craftbot 2 0.4 nozzle",
+			"sub_path": "machine/Craftbot 2 0.4 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus 0.4 nozzle",
+			"sub_path": "machine/Craftbot Plus 0.4 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus Pro 0.4 nozzle",
+			"sub_path": "machine/Craftbot Plus Pro 0.4 nozzle.json"
+		},
+		{
+			"name": "Craftbot XL 0.4 nozzle",
+			"sub_path": "machine/Craftbot XL 0.4 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus 0.25 nozzle",
+			"sub_path": "machine/Craftbot Plus 0.25 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus 0.6 nozzle",
+			"sub_path": "machine/Craftbot Plus 0.6 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus 0.8 nozzle",
+			"sub_path": "machine/Craftbot Plus 0.8 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus Pro 0.25 nozzle",
+			"sub_path": "machine/Craftbot Plus Pro 0.25 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus Pro 0.6 nozzle",
+			"sub_path": "machine/Craftbot Plus Pro 0.6 nozzle.json"
+		},
+		{
+			"name": "Craftbot Plus Pro 0.8 nozzle",
+			"sub_path": "machine/Craftbot Plus Pro 0.8 nozzle.json"
+		},
+		{
+			"name": "Craftbot XL 0.25 nozzle",
+			"sub_path": "machine/Craftbot XL 0.25 nozzle.json"
+		},
+		{
+			"name": "Craftbot XL 0.6 nozzle",
+			"sub_path": "machine/Craftbot XL 0.6 nozzle.json"
+		},
+		{
+			"name": "Craftbot XL 0.8 nozzle",
+			"sub_path": "machine/Craftbot XL 0.8 nozzle.json"
 		}
 	]
 }

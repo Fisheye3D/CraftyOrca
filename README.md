@@ -4,7 +4,7 @@
 
 # CraftyOrca
 
-**OrcaSlicer for Craftbot Flow printers, with parallel and mirror printing and mixed nozzle sizes built in.**
+**OrcaSlicer for Craftbot printers, with parallel and mirror printing and mixed nozzle sizes built in.**
 
 [Download](https://github.com/Fisheye3D/CraftyOrca/releases) · [Report a problem](https://github.com/Fisheye3D/CraftyOrca/issues) · [What's different](#whats-different-from-orcaslicer)
 
@@ -22,8 +22,18 @@
 | Craftbot Flow XL | 0.25, 0.4, 0.6, 0.8 | Normal |
 | Craftbot Flow IDEX | 0.25, 0.4, 0.6, 0.8 | Normal, parallel, mirror, backup |
 | Craftbot Flow IDEX XL | 0.25, 0.4, 0.6, 0.8 | Normal, parallel, mirror, backup |
+| Craftbot Flow Wide XL | 0.25, 0.4, 0.6, 0.8 | Normal |
+| Craftbot 3 | 0.25, 0.4, 0.6, 0.8 | Normal, parallel, mirror, backup |
+| Craftbot XL | 0.25, 0.4, 0.6, 0.8 | Normal |
+| Craftbot Plus Pro | 0.25, 0.4, 0.6, 0.8 | Normal |
+| Craftbot Plus | 0.25, 0.4, 0.6, 0.8 | Normal |
+| Craftbot 2 | 0.4 | Normal |
 
-The Craftbot 3, XL, Plus Pro and Flow Wide XL aren't included. For those, use [Skoma93's OrcaSlicer for Craftbot](https://github.com/Skoma93/OrcaSlicer).
+The Flow Wide XL, Craftbot 3, XL, Plus Pro, Plus and 2 profiles come from Craftbot's published specifications and Skoma93's profiles. They slice cleanly but haven't been tried on a real printer, so check the start G-code and watch the first layer.
+
+On the Craftbot 3, XL, Plus Pro, Plus and 2, export the G-code and print it from a USB stick. CraftyOrca can't send prints to them over the network.
+
+The original 2014 CraftBot and the smaller Flow Wide aren't included, because their full specifications couldn't be confirmed.
 
 ## What's different from OrcaSlicer
 
@@ -46,7 +56,7 @@ The Craftbot 3, XL, Plus Pro and Flow Wide XL aren't included. For those, use [S
 - Dual Material and Soluble Support print presets for the IDEX printers with 0.4 mm nozzles
 
 **Network**
-- Send prints straight to the printer. The password is kept in your system's credential store, not in the preset.
+- Send prints straight to a Flow printer. The password is kept in your system's credential store, not in the preset.
 
 **The app**
 - Its own name, icon and settings folder, so it installs next to a regular OrcaSlicer
@@ -66,7 +76,7 @@ To bring over your own presets, export them from your other slicer and import th
 
 *A 0.4 nozzle on the left head and a 0.8 on the right, in Normal mode.*
 
-On a Craftbot Flow IDEX or IDEX XL:
+On a Craftbot Flow IDEX, IDEX XL or Craftbot 3:
 
 1. In **Prepare**, set **IDEX mode** to **Normal**, the mode that prints with two sizes. Then set **Left** and **Right** in the Printer panel to the nozzles on your printer.
 2. Load a filament for each head: filament 1 prints with the left head and filament 2 with the right.
@@ -77,7 +87,7 @@ To keep the combination, save it as your own printer preset. If you use your own
 
 ## Printing in parallel or mirror mode
 
-1. Choose a Craftbot Flow IDEX or IDEX XL printer.
+1. Choose a Craftbot Flow IDEX, IDEX XL or Craftbot 3 printer.
 2. In **Prepare**, pick a mode from **IDEX mode** in the Printer panel. It applies to the selected plate.
 3. Or use the IDEX icon at the bottom of the column beside the plate: right-click for the list, left-click to step through it. Both change the same setting.
 4. Set **Left** and **Right** to the same nozzle size. CraftyOrca won't slice the plate if they differ.
@@ -93,6 +103,8 @@ To keep the combination, save it as your own printer preset. If you use your own
 | Mirror | The right head prints a mirrored copy | `M9006 S1` |
 | Parallel | The right head prints an identical copy | `M9006 S2` |
 | Backup | Selects the firmware's backup mode | `M9006 S5` |
+
+**On the Craftbot 3, also set the mode on the printer.** Its G-code doesn't include `M9006`, so before you start the print, choose the same mode on the printer's screen under **Settings > Print mode** (page 5).
 
 ## Build it yourself
 

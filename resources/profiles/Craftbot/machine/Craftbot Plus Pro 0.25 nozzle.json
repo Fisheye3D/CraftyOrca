@@ -1,0 +1,22 @@
+{
+	"type": "machine",
+	"name": "Craftbot Plus Pro 0.25 nozzle",
+	"inherits": "Craftbot Plus Pro 0.4 nozzle",
+	"from": "system",
+	"setting_id": "I1KozvxdNShhxFUb",
+	"instantiation": "true",
+	"printer_model": "Craftbot Plus Pro",
+	"printer_variant": "0.25",
+	"nozzle_diameter": [
+		"0.25"
+	],
+	"retraction_length": [
+		"0.7"
+	],
+	"max_layer_height": [
+		"0.14"
+	],
+	"min_layer_height": [
+		"0.08"
+	]
+}

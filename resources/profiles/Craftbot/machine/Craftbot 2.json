@@ -1,0 +1,10 @@
+{
+	"type": "machine_model",
+	"name": "Craftbot 2",
+	"model_id": "craftbot-craftbot-2",
+	"nozzle_diameter": "0.4",
+	"bed_model": "Craftbot_Plus_Pro_build_plate.stl",
+	"family": "Craftbot Classic",
+	"machine_tech": "FFF",
+	"default_materials": "Craftbot Generic PLA;Craftbot Generic PLA+;Craftbot Generic PLA Silk;Craftbot Generic TPU;Craftbot Generic PETG"
+}

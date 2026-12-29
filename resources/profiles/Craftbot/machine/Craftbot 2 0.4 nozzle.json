@@ -1,0 +1,36 @@
+{
+	"type": "machine",
+	"name": "Craftbot 2 0.4 nozzle",
+	"inherits": "fdm_craftbotclassic_common",
+	"from": "system",
+	"setting_id": "o7cB6OoLJt3Ijcxu",
+	"instantiation": "true",
+	"printer_model": "Craftbot 2",
+	"printer_variant": "0.4",
+	"nozzle_diameter": [
+		"0.4"
+	],
+	"default_filament_profile": [
+		"Craftbot Generic PLA"
+	],
+	"default_print_profile": "0.20mm Standard @CraftbotClassic",
+	"nozzle_type": [
+		"brass"
+	],
+	"printable_area": [
+		"0x0",
+		"250x0",
+		"250x200",
+		"0x200"
+	],
+	"printable_height": "200",
+	"retraction_length": [
+		"0.6"
+	],
+	"max_layer_height": [
+		"0.3"
+	],
+	"min_layer_height": [
+		"0.05"
+	]
+}

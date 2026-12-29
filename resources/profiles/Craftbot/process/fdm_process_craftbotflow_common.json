@@ -25,7 +25,8 @@
 		"Craftbot Flow 0.4 nozzle",
 		"Craftbot Flow XL 0.4 nozzle",
 		"Craftbot Flow IDEX 0.4 nozzle",
-		"Craftbot Flow IDEX XL 0.4 nozzle"
+		"Craftbot Flow IDEX XL 0.4 nozzle",
+		"Craftbot Flow Wide XL 0.4 nozzle"
 	],
 	"initial_layer_acceleration": "500",
 	"ooze_prevention": "1",

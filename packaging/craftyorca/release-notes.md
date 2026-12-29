@@ -1,6 +1,6 @@
 **Test build.** The profiles slice cleanly, but parallel, mirror and backup modes, mixed nozzle sizes and the new start G-code have not been confirmed on a real printer. Expect rough edges.
 
-CraftyOrca is an unofficial build of OrcaSlicer for Craftbot Flow, Flow XL, Flow IDEX and Flow IDEX XL.
+CraftyOrca is an unofficial build of OrcaSlicer for Craftbot Flow, Flow XL, Flow IDEX, Flow IDEX XL, Flow Wide XL, Craftbot 3, XL, Plus Pro, Plus and 2.
 
 ## Install
 Pick the file for your computer below. If yours isn't listed, that build isn't ready yet.
@@ -22,6 +22,8 @@ None of these are signed with a paid developer certificate, so your computer may
 Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to a regular OrcaSlicer and keeps its own settings, so import any presets you want to bring over.
 
 ## New in this build
+- **Six more printers:** Craftbot 3, XL, Plus Pro, Plus, 2 and Flow Wide XL. None has been tried on a real printer yet.
+- On the Craftbot 3, choose the same print mode on the printer's screen as in CraftyOrca. The Craftbot 3, XL, Plus Pro, Plus and 2 print from a USB stick, not over the network.
 - **A different nozzle size on each head.** On the IDEX printers, set the **Left** and **Right** nozzle in the Printer panel, for example 0.4 mm on one head and 0.8 mm on the other.
 - Use Normal mode for two sizes. Parallel and mirror need the same size on both heads; if the sizes differ, CraftyOrca says so and doesn't slice.
 - **Nozzle type** in the same panel sets the nozzle material.
@@ -31,7 +33,7 @@ Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to
 - Printer, filament and process profiles for 0.25, 0.4, 0.6 and 0.8 mm nozzles
 - Parallel, mirror and backup modes on the IDEX printers: pick one from **IDEX mode** in the Printer panel, or use the IDEX icon beside the plate
 - The second head preheats before its turn in two-material prints
-- Sending prints to the printer over the network
+- Sending prints to the Flow printers over the network
 
 ## Before you print
 - Check the start G-code against what you use now.

@@ -1,0 +1,36 @@
+{
+	"type": "machine",
+	"name": "Craftbot XL 0.4 nozzle",
+	"inherits": "fdm_craftbotclassic_common",
+	"from": "system",
+	"setting_id": "4kU5V6iIz46D1TDd",
+	"instantiation": "true",
+	"printer_model": "Craftbot XL",
+	"printer_variant": "0.4",
+	"nozzle_diameter": [
+		"0.4"
+	],
+	"default_filament_profile": [
+		"Craftbot Generic PLA"
+	],
+	"default_print_profile": "0.20mm Standard @CraftbotClassic",
+	"nozzle_type": [
+		"brass"
+	],
+	"printable_area": [
+		"13x0",
+		"313x0",
+		"313x200",
+		"13x200"
+	],
+	"printable_height": "440",
+	"retraction_length": [
+		"1"
+	],
+	"max_layer_height": [
+		"0.3"
+	],
+	"min_layer_height": [
+		"0.05"
+	]
+}

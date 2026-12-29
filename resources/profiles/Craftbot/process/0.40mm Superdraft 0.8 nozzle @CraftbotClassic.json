@@ -1,0 +1,12 @@
+{
+	"type": "process",
+	"name": "0.40mm Superdraft 0.8 nozzle @CraftbotClassic",
+	"inherits": "fdm_process_craftbotclassic_common_0_8",
+	"from": "system",
+	"setting_id": "YLBa9eTWcJGGsdao",
+	"instantiation": "true",
+	"layer_height": "0.40",
+	"initial_layer_print_height": "0.40",
+	"bottom_shell_layers": "2",
+	"top_shell_layers": "2"
+}

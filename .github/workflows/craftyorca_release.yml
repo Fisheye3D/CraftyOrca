@@ -1,4 +1,4 @@
-name: CraftyOrca test release
+name: CraftyOrca release
 
 # Builds CraftyOrca for Windows, macOS and Linux and publishes it as the latest release. Run it by
 # hand, or push a tag that starts with craftyorca-v. A run for a tag that has a release already
@@ -12,7 +12,7 @@ on:
       tag:
         description: 'Release tag'
         required: true
-        default: 'craftyorca-v2.6.0-test.2'
+        default: 'craftyorca-v1.0.0'
       windows:
         description: 'Windows'
         type: boolean
@@ -51,7 +51,7 @@ jobs:
       - name: Check the tag
         shell: bash
         run: |
-          [[ "$TAG" =~ ^craftyorca-v[0-9A-Za-z.-]+$ ]] || { echo "::error::The tag must look like craftyorca-v2.6.0-test.1"; exit 1; }
+          [[ "$TAG" =~ ^craftyorca-v[0-9A-Za-z.-]+$ ]] || { echo "::error::The tag must look like craftyorca-v1.0.0"; exit 1; }
 
       - uses: actions/checkout@v7
 
@@ -203,8 +203,9 @@ jobs:
           ./scripts/check_appimage_libs.sh ./build/package ./build/package/bin/orca-slicer
           test -f build/package/resources/profiles/Craftbot.json
           mkdir out
-          version=$(sed -n 's/^set(SoftFever_VERSION "\(.*\)")$/\1/p' version.inc)
-          mv "build/OrcaSlicer_Linux_V$version.AppImage" "out/CraftyOrca_Linux_V${version}_${{ matrix.arch }}.AppImage"
+          version=$(sed -n 's/^set(CRAFTYORCA_VERSION "\(.*\)")$/\1/p' version.inc)
+          orca_version=$(sed -n 's/^set(SoftFever_VERSION "\(.*\)")$/\1/p' version.inc)
+          mv "build/OrcaSlicer_Linux_V$orca_version.AppImage" "out/CraftyOrca_Linux_V${version}_${{ matrix.arch }}.AppImage"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -273,6 +274,8 @@ jobs:
           /usr/libexec/PlistBuddy -c 'Set :CFBundleName CraftyOrca' "$plist"
           /usr/libexec/PlistBuddy -c 'Add :CFBundleDisplayName string CraftyOrca' "$plist" ||
             /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName CraftyOrca' "$plist"
+          version=$(sed -n 's/^set(CRAFTYORCA_VERSION "\(.*\)")$/\1/p' version.inc)
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$plist"
           sparkle="$app/Contents/Frameworks/Sparkle.framework"
           if [ -d "$sparkle" ]; then codesign --force --deep --sign - "$sparkle"; fi
           find "$app" -type f -not -path '*/Sparkle.framework/*' -print0 |
@@ -283,7 +286,6 @@ jobs:
           codesign --force --sign - "$app"
           codesign --verify --strict "$app"
           ln -s /Applications dmg/Applications
-          version=$(sed -n 's/^set(SoftFever_VERSION "\(.*\)")$/\1/p' version.inc)
           name=${{ matrix.arch == 'arm64' && 'AppleSilicon' || 'Intel' }}
           create_dmg CraftyOrca dmg "out/CraftyOrca_Mac_V${version}_$name.dmg"
 
@@ -382,10 +384,11 @@ jobs:
           if gh release view "$TAG" > /dev/null 2>&1; then
             gh release edit "$TAG" --notes-file "$notes"
           else
+            base=$(sed -n 's/^set(CRAFTYORCA_BASE_VERSION "\(.*\)")$/\1/p' version.inc)
             # The branch, not the commit: GitHub refuses to tag an older commit whose workflow files
             # differ from the branch's.
             gh release create "$TAG" --target "$GITHUB_REF_NAME" --latest \
-              --title "CraftyOrca test build (${TAG#craftyorca-v})" --notes-file "$notes"
+              --title "CraftyOrca ${TAG#craftyorca-v} (based on OrcaSlicer $base)" --notes-file "$notes"
           fi
           cd out
           sha256sum -- * > ../new.txt

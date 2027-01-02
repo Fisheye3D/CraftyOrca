@@ -812,16 +812,16 @@ if "%build_slicer%" == "ON" (
         )
 
         REM version.inc is the only place the version lives.
-        set "orca_version="
-        for /f "tokens=3 delims=() " %%v in ('findstr /c:"SoftFever_VERSION " "%WP%\version.inc"') do set "orca_version=%%~v"
-        if not defined orca_version (
-            set "die_reason=Could not read SoftFever_VERSION from version.inc."
+        set "app_version="
+        for /f "tokens=3 delims=() " %%v in ('findstr /c:"CRAFTYORCA_VERSION " "%WP%\version.inc"') do set "app_version=%%~v"
+        if not defined app_version (
+            set "die_reason=Could not read CRAFTYORCA_VERSION from version.inc."
             set rc=1
             goto :die
         )
         set "installer_arch=_x64"
         if /I "%arch%" == "ARM64" set "installer_arch=_arm64"
-        set "installer_name=CraftyOrca_Windows_Installer_V!orca_version!!installer_arch!.exe"
+        set "installer_name=CraftyOrca_Windows_Installer_V!app_version!!installer_arch!.exe"
         set "installer_out=!build_full!\!installer_name!"
 
         REM Release builds sign the payload, the uninstaller and the installer;
@@ -837,7 +837,7 @@ if "%build_slicer%" == "ON" (
             set sign_arg="-DORCA_SIGN_SHELL=!sign_shell!" "-DORCA_SIGN_SCRIPT=%WP%\scripts\sign_windows.ps1"
         )
 
-        call :print_and_run "!nsis_exe!" /V3 "-DSTAGE=!installer_stage!" "-DOUTFILE=!installer_out!" "-DAPP_VERSION=!orca_version!" !sign_arg! "%WP%\packaging\windows\orca-slicer.nsi"
+        call :print_and_run "!nsis_exe!" /V3 "-DSTAGE=!installer_stage!" "-DOUTFILE=!installer_out!" "-DAPP_VERSION=!app_version!" !sign_arg! "%WP%\packaging\windows\orca-slicer.nsi"
         %error_check%
     )
 )

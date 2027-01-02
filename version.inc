@@ -6,6 +6,10 @@ set(SLIC3R_APP_KEY "OrcaSlicer")
 # What users see: window texts, program properties and the installer. SLIC3R_APP_NAME and
 # SLIC3R_APP_KEY stay "OrcaSlicer", because project files, G-code and translations are recognized by them.
 set(SLIC3R_APP_DISPLAY_NAME "CraftyOrca")
+# CraftyOrca's own version, and the OrcaSlicer release it is based on ("+" for newer changes on top). Both are only shown
+# and used in file names. Project files and presets are compared with OrcaSlicer's own version below.
+set(CRAFTYORCA_VERSION "1.0.0")
+set(CRAFTYORCA_BASE_VERSION "2.5.5+")
 
 if(NOT DEFINED BBL_INTERNAL_TESTING)
 set(BBL_INTERNAL_TESTING "0")

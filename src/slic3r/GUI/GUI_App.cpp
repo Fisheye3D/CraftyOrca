@@ -2817,7 +2817,7 @@ void GUI_App::init_app_config()
     set_log_path_and_level(log_filename, command_line_logging_level(3));
 #endif
 
-    BOOST_LOG_TRIVIAL(info) << boost::format("gui mode, Current OrcaSlicer Version %1% build %2%") % SoftFever_VERSION % build_commit_label;
+    BOOST_LOG_TRIVIAL(info) << boost::format("gui mode, CraftyOrca %1%, Current OrcaSlicer Version %2% build %3%") % format_display_version() % SoftFever_VERSION % build_commit_label;
 
     //BBS: remove GCodeViewer as seperate APP logic
 	if (!app_config)
@@ -7860,7 +7860,7 @@ std::string GUI_App::format_display_version()
 {
     if (!version_display.empty()) return version_display;
 
-    version_display = SoftFever_VERSION;
+    version_display = CRAFTYORCA_VERSION " (based on OrcaSlicer " CRAFTYORCA_BASE_VERSION ")";
     return version_display;
 }
 

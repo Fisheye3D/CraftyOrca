@@ -263,8 +263,13 @@ AboutDialog::AboutDialog()
         // _build_string_font.SetStyle(wxFONTSTYLE_ITALIC);
 
         vesizer->Add(0, 0, 1, wxEXPAND, FromDIP(5));
-        auto          version_string = std::string(SoftFever_VERSION); // _L("Orca Slicer ") + " " + std::string(SoftFever_VERSION);
+        auto          version_string = std::string(CRAFTYORCA_VERSION);
         wxStaticText* version = new wxStaticText(this, wxID_ANY, version_string.c_str(), wxDefaultPosition, wxDefaultSize);
+        // TRN %s is the OrcaSlicer version
+        wxStaticText* base_string = new wxStaticText(this, wxID_ANY, wxString::Format(_L("Based on OrcaSlicer %s"), CRAFTYORCA_BASE_VERSION), wxDefaultPosition, wxDefaultSize);
+        base_string->SetFont(_build_string_font);
+        base_string->SetForegroundColour(wxColour("#949494"));
+        base_string->SetBackgroundColour(wxColour("#FFFFFF"));
         // TRN %s is the commit the application was built from
         wxStaticText* credits_string = new wxStaticText(this, wxID_ANY, wxString::Format(_L("Build %s"), build_commit_label), wxDefaultPosition, wxDefaultSize);
         credits_string->SetFont(_build_string_font);
@@ -277,6 +282,8 @@ AboutDialog::AboutDialog()
         credits_string->SetBackgroundColour(wxColour("#FFFFFF"));
 
         vesizer->Add(version, 0, wxRIGHT | wxALIGN_RIGHT, FromDIP(20));
+        vesizer->AddSpacer(FromDIP(5));
+        vesizer->Add(base_string, 0, wxRIGHT | wxALIGN_RIGHT, FromDIP(20));
         vesizer->AddSpacer(FromDIP(5));
         vesizer->Add(credits_string, 0, wxRIGHT | wxALIGN_RIGHT, FromDIP(20));
         vesizer->Add(0, 0, 1, wxEXPAND, FromDIP(5));

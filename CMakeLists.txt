@@ -1406,7 +1406,7 @@ set (CPACK_PACKAGE_VENDOR "Fisheye3D")
 set (CPACK_PACKAGE_VERSION_MAJOR "${ORCA_VERSION_MAJOR}")
 set (CPACK_PACKAGE_VERSION_MINOR "${ORCA_VERSION_MINOR}")
 set (CPACK_PACKAGE_VERSION_PATCH "${ORCA_VERSION_PATCH}")
-set (CPACK_PACKAGE_FILE_NAME "${SLIC3R_APP_DISPLAY_NAME}_Windows_Installer_V${SoftFever_VERSION}")
+set (CPACK_PACKAGE_FILE_NAME "${SLIC3R_APP_DISPLAY_NAME}_Windows_Installer_V${CRAFTYORCA_VERSION}")
 # Suffix the name with the target arch so the x64 and arm64 builds differ. Same
 # CMAKE_SYSTEM_PROCESSOR mapping used by orcaslicer_copy_dlls() above.
 if (WIN32)

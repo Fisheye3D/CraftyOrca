@@ -22,6 +22,11 @@ None of these are signed with a paid developer certificate, so your computer may
 Then pick your Craftbot printer in the setup wizard. CraftyOrca installs next to a regular OrcaSlicer and keeps its own settings, so import any presets you want to bring over.
 
 ## New in this build
+- **CraftyOrca has its own version number**, starting at 1.0.0. The OrcaSlicer version it is based on is shown beside it in the About window. The plus in 2.5.5+ means it has everything in OrcaSlicer 2.5.5 and some newer changes.
+- **Modifiers that only change speeds no longer add walls.** Before, a modifier with its own wall speed, gap fill speed or infill / wall overlap got extra walls around it inside the part. Now the walls stay whole and only the part inside the modifier prints at its speed. Modifiers that change how walls are built, such as the number of walls, still get their own.
+- Fixed solid infill printed over Arachne walls on some layers, from OrcaSlicer 2.5.5.
+
+### Added in the last test builds
 - **Six more printers:** Craftbot 3, XL, Plus Pro, Plus, 2 and Flow Wide XL. None has been tried on a real printer yet.
 - On the Craftbot 3, choose the same print mode on the printer's screen as in CraftyOrca. The Craftbot 3, XL, Plus Pro, Plus and 2 print from a USB stick, not over the network.
 - **A different nozzle size on each head.** On the IDEX printers, set the **Left** and **Right** nozzle in the Printer panel, for example 0.4 mm on one head and 0.8 mm on the other.

@@ -8924,6 +8924,20 @@ static std::unique_ptr<EdgeGrid::Grid> calculate_layer_edge_grid(const Layer& la
     return out;
 }
 
+GCode::PathRegionConfig::PathRegionConfig(GCode &gcode, const ExtrusionPath &path) : m_gcode(gcode)
+{
+    if (path.region_id < 0)
+        return;
+    m_holder_config.emplace(static_cast<const PrintRegionConfig&>(gcode.m_config));
+    gcode.m_config.apply(gcode.m_layer->get_region(path.region_id)->region().config());
+}
+
+GCode::PathRegionConfig::~PathRegionConfig()
+{
+    if (m_holder_config)
+        m_gcode.m_config.apply(*m_holder_config);
+}
+
 std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_ref,
                                 const std::string&                         description,
                                 double                                     speed,
@@ -8997,7 +9011,10 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
     if (paths.empty()) return "";
 
     // SoftFever: check loop lenght for small perimeter. 
-    const bool is_small_perimeter = speed == -1 && loop.length() <= SMALL_PERIMETER_LENGTH(NOZZLE_CONFIG(small_perimeter_threshold));
+    // Each path reads the threshold of the region it prints with.
+    const auto is_small_perimeter = [this, speed, loop_length = loop.length()]() {
+        return speed == -1 && loop_length <= SMALL_PERIMETER_LENGTH(NOZZLE_CONFIG(small_perimeter_threshold));
+    };
 
     // extrude along the path
     std::string gcode;
@@ -9076,9 +9093,9 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
     }
 
 
-    const auto speed_for_path = [this, speed, is_small_perimeter](const ExtrusionPath& path) {
+    const auto speed_for_path = [this, speed, &is_small_perimeter](const ExtrusionPath& path) {
         // don't apply small perimeter setting for overhangs/bridges/non-perimeters
-        if (!is_small_perimeter || is_bridge(path.role()) || !is_perimeter(path.role()))
+        if (!is_small_perimeter() || is_bridge(path.role()) || !is_perimeter(path.role()))
             return speed;
         // The outer wall speed depends on the path's flow with volumetric speeds.
         const double outer_wall_speed = FEATURE_SPEED(outer_wall, extrusion_mm3_per_mm(path, this->on_first_layer(path_slicing_point(path))));
@@ -9113,6 +9130,7 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
 
     if (!enable_seam_slope) {
         for (const ExtrusionPath& path : paths) {
+            const PathRegionConfig region_config(*this, path);
             gcode += this->_extrude(path, description, speed_for_path(path));
             // Orca: Adaptive PA - dont adapt PA after the first multipath extrusion is completed
             // as we have already set the PA value to the average flow over the totality of the path
@@ -9154,6 +9172,7 @@ std::string GCode::extrude_loop(const ExtrusionLoop&                       loop_
 
         // Then extrude it
         for (const ExtrusionPath* path : new_loop.get_all_paths()) {
+            const PathRegionConfig region_config(*this, *path);
             gcode += this->_extrude(*path, description, speed_for_path(*path));
             // Orca: Adaptive PA - dont adapt PA after the first pultipath extrusion is completed
             // as we have already set the PA value to the average flow over the totality of the path
@@ -9274,6 +9293,7 @@ std::string GCode::extrude_multi_path(const ExtrusionMultiPath& multipath, const
     // Orca: end of multipath average mm3_per_mm value calculation
 
     for (const ExtrusionPath &path : multipath.paths){
+        const PathRegionConfig region_config(*this, path);
         gcode += this->_extrude(path, description, speed);
         // Orca: Adaptive PA - dont adapt PA after the first pultipath extrusion is completed
         // as we have already set the PA value to the average flow over the totality of the path
@@ -9311,6 +9331,7 @@ std::string GCode::extrude_path(const ExtrusionPath& path, const std::string& de
     m_multi_flow_segment_path_pa_set = false;
     m_multi_flow_segment_path_average_mm3_per_mm = 0;
     //    description += ExtrusionEntity::role_to_string(path.role());
+    const PathRegionConfig region_config(*this, path);
     std::string gcode = this->_extrude(path, description, speed);
     if (m_wipe.enable && FILAMENT_CONFIG(wipe)) {
         m_wipe.reset_path();
